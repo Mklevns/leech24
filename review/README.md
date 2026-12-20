@@ -8,8 +8,9 @@ Download all custom assets into one directory. The SHA-256 list covers the named
 
 ```bash
 sha256sum -c SHA256SUMS
-gzip -dc leech24-v0.2.0-research.tar.gz | git get-tar-commit-id | diff - COMMIT
-tar -xzf leech24-v0.2.0-research.tar.gz
+gzip -dk leech24-v0.2.0-research.tar.gz
+git get-tar-commit-id < leech24-v0.2.0-research.tar | diff - COMMIT
+tar -xf leech24-v0.2.0-research.tar
 cd leech24-v0.2.0-research
 cargo test --workspace --release --locked
 ```

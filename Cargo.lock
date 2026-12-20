@@ -205,14 +205,14 @@ dependencies = [
 
 [[package]]
 name = "leech24-core"
-version = "0.2.0-research"
+version = "0.2.0"
 dependencies = [
  "subtle",
 ]
 
 [[package]]
 name = "leech24-ct3"
-version = "0.2.0-research"
+version = "0.2.0"
 dependencies = [
  "dudect-bencher",
  "leech24-core",
@@ -220,7 +220,7 @@ dependencies = [
 
 [[package]]
 name = "leech24-ct3-kem"
-version = "0.2.0-research"
+version = "0.2.0"
 dependencies = [
  "dudect-bencher",
  "leech24-kem",
@@ -228,7 +228,7 @@ dependencies = [
 
 [[package]]
 name = "leech24-kem"
-version = "0.2.0-research"
+version = "0.2.0"
 dependencies = [
  "getrandom",
  "leech24-core",
@@ -240,7 +240,7 @@ dependencies = [
 
 [[package]]
 name = "leech24-simd"
-version = "0.2.0-research"
+version = "0.2.0"
 dependencies = [
  "leech24-core",
  "subtle",

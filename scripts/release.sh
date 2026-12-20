@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 commit=$(git rev-parse --verify "${1:-HEAD}^{commit}")
 out=${2:-dist}
 version=$(git show "$commit:Cargo.toml" | sed -n 's/^version = "\(.*\)"$/\1/p')
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+-research$ ]] || exit 1
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-research)?$ ]] || exit 1
 name="leech24-v$version"
 mkdir -p "$out"
 git -c tar.umask=0022 archive --format=tar --prefix="$name/" "$commit" | gzip -n -9 > "$out/$name.tar.gz"

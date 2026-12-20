@@ -1,6 +1,6 @@
 # Leech24
 
-**[v0.2.0-research](https://github.com/Mklevns/leech24/releases/tag/v0.2.0-research)** · [Review guide](review/README.md) · [Paper](research/paper.md) · [Specification](research/specification.md) · [Parameters](research/parameters.json)
+**[v0.2.0](https://github.com/Mklevns/leech24/releases/tag/v0.2.0)** · [Review guide](review/README.md) · [Paper](research/paper.md) · [Specification](research/specification.md) · [Parameters](research/parameters.json)
 
 The release freezes the P2 implementation for independent review. The paper reports the observed ciphertext savings and receiver costs. The two experimental formats have no production recommendation.
 
@@ -81,3 +81,13 @@ CPU=0 bash scripts/verify.sh
 ```
 
 The first command runs ordinary Rust tests. The second runs the Linux checks including the scanner, release builds and the explicitly selected OpenSSL integration test. The last adds SIMD, KEM and CT3 benchmarks. Set CPU to an allowed logical processor and RESULTS to a new output directory if desired. CPU support determines the runtime SIMD path. Tests for ML-KEM-768 interoperability apply to the baseline only.
+
+## Citation
+
+Michael Evans ([ORCID](https://orcid.org/0009-0000-6115-4423)). 2026. *Leech24: SIMD Leech lattice decoding and experimental key encapsulation in Rust* (version 0.2.0) [Computer software]. [GitHub release](https://github.com/Mklevns/leech24/releases/tag/v0.2.0).
+
+Use [CITATION.cff](CITATION.cff) for citation managers. The [Zenodo metadata](.zenodo.json) describes the same software record. Cite the version-specific DOI when available.
+
+## License
+
+You may use the original project software under either the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your choice. Dependencies and third-party materials retain their own terms. See the [NIST vector provenance](crates/leech24-kem/tests/vectors/README.md).

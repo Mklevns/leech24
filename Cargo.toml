@@ -3,7 +3,10 @@ members = ["crates/*"]
 resolver = "2"
 
 [workspace.package]
-version = "0.2.0-research"
+version = "0.2.0"
+license = "MIT OR Apache-2.0"
+authors = ["Michael Evans"]
+repository = "https://github.com/Mklevns/leech24"
 
 [workspace.dependencies]
 leech24-core = { path = "crates/leech24-core" }

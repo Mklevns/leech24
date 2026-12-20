@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Leech24 in your research, please cite this software version."
+type: software
+title: "Leech24: SIMD Leech lattice decoding and experimental key encapsulation in Rust"
+authors:
+  - family-names: Evans
+    given-names: Michael
+    orcid: "https://orcid.org/0009-0000-6115-4423"
+version: "0.2.0"
+date-released: "2026-12-19"
+repository-code: "https://github.com/Mklevns/leech24"
+url: "https://github.com/Mklevns/leech24/releases/tag/v0.2.0"
+license:
+  - MIT
+  - Apache-2.0
+keywords:
+  - Leech lattice
+  - SIMD
+  - Rust
+  - ML-KEM
+  - key encapsulation
+abstract: >-
+  Leech24 provides a scalar reference decoder, portable and x86 SIMD backends,
+  an ML-KEM-768 baseline and two experimental ciphertext formats. This research
+  release includes a specification, compatibility examples and performance
+  records. The experimental formats are intended for independent review.

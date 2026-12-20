@@ -1,6 +1,9 @@
 [package]
 name = "leech24-ct3-kem"
 version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
 edition = "2021"
 description = "CT3 end-to-end dudect timing harness for leech24_kem::deterministic::decaps (valid vs. tampered ct)"
 

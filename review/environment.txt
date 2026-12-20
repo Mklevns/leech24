@@ -12,4 +12,4 @@ git version 2.56.1
 gzip 1.14
 Build command  CARGO_NET_OFFLINE=true bash scripts/verify.sh --tests-only
 Paper renderer  ReportLab 4.4.9
-a676816b4323850cd61497ffcd8f3d61f3a453f2fd85bb433730f9c7fb7c16b7  Cargo.lock
+60574956b47bc56731fb0c924b2d98d56d6092a98bdf63b988530cc6ace1be98  Cargo.lock

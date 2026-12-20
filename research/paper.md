@@ -55,7 +55,7 @@ The baseline has 80 NIST sample cases [4] and a two-way OpenSSL check. The proje
 
 [1] NIST. FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard (2024). https://doi.org/10.6028/NIST.FIPS.203
 
-[2] Leech24 project. Reference specification and parameters, research/specification.md and research/parameters.json, v0.2.0-research.
+[2] Leech24 project. Reference specification and parameters, research/specification.md and research/parameters.json, v0.2.0.
 
 [3] Leech24 project. P2 raw reports and verification/metrics.json. Source revision 965ca5e5a49e9d60cdf51a62110b976d06b73fdb.
 

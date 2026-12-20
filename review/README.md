@@ -1,6 +1,6 @@
-# Review target · v0.2.0-research
+# Review target · v0.2.0
 
-The [GitHub prerelease](https://github.com/Mklevns/leech24/releases/tag/v0.2.0-research) identifies the snapshot. Review that tag rather than a moving branch. The scope is the five Rust crates and tests, scripts, CI definitions and accompanying research records. No independent audit or production approval is implied.
+The [GitHub release](https://github.com/Mklevns/leech24/releases/tag/v0.2.0) identifies the snapshot. Review that tag rather than a moving branch. The scope is the five Rust crates and tests, scripts, CI definitions and accompanying research records. No independent audit or production approval is implied.
 
 ## Verify the download
 
@@ -8,19 +8,19 @@ Download all custom assets into one directory. The SHA-256 list covers the named
 
 ```bash
 sha256sum -c SHA256SUMS
-gzip -dk leech24-v0.2.0-research.tar.gz
-git get-tar-commit-id < leech24-v0.2.0-research.tar | diff - COMMIT
-tar -xf leech24-v0.2.0-research.tar
-cd leech24-v0.2.0-research
+gzip -dk leech24-v0.2.0.tar.gz
+git get-tar-commit-id < leech24-v0.2.0.tar | diff - COMMIT
+tar -xf leech24-v0.2.0.tar
+cd leech24-v0.2.0
 cargo test --workspace --release --locked
 ```
 
 Compare COMMIT with the resolved tag in a trusted clone. Checksums detect byte changes and are not a signed attestation. TREE.txt lists the Git modes, object IDs and paths of tracked files. From the clone, reproduce the source bundle with the same Git and gzip versions.
 
 ```bash
-git fetch origin tag v0.2.0-research
-git rev-parse 'v0.2.0-research^{commit}'
-bash scripts/release.sh v0.2.0-research dist
+git fetch origin tag v0.2.0
+git rev-parse 'v0.2.0^{commit}'
+bash scripts/release.sh v0.2.0 dist
 (cd dist && sha256sum -c SHA256SUMS)
 ```
 

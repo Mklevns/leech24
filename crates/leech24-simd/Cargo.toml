@@ -1,0 +1,16 @@
+[package]
+name = "leech24-simd"
+version = "0.1.0"
+edition = "2021"
+description = "Pillar 3 Step 3: Bit-exact CT1 i16/u32 AVX2 & AVX-512 Leech lattice decoder + differential fuzzer"
+license = "MIT OR Apache-2.0"
+
+[features]
+default = []
+# Enable native AVX-512BW (e.g., AMD Zen 4 / Ryzen 7 7800X3D) on Rust >= 1.89
+avx512 = []
+
+[dependencies]
+leech24-core.workspace = true
+subtle.workspace = true
+

@@ -1,0 +1,5 @@
+Backend: Avx512
+=== LEECH-24 Single-Block Latency (q = 3329, 1000 iters) ===
+  leech24-core (CT1 i64 scalar) :  2485.34 us/block  (24853.43 us / 10 blocks)
+  leech24-simd (u32 scalar)     :  2248.17 us/block  (22481.72 us / 10 blocks)  [1.11x]
+  leech24-simd (AVX2/AVX-512)   :    10.87 us/block  (108.67 us / 10 blocks)  [228.70x]

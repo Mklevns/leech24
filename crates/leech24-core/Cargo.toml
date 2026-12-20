@@ -1,0 +1,10 @@
+[package]
+name = "leech24-core"
+version = "0.1.0"
+edition = "2021"
+description = "CT1 research decoder, #![no_std] exact i64 Leech lattice (Lambda_24) Vardy-Be'ery MLD decoder and Index-2^26 SNF codec"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+subtle.workspace = true
+

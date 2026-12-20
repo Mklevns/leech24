@@ -1,0 +1,40 @@
+Symbol: decode_26bit
+  jump at 161: jmp	.LBB1_1
+  jump at 169: je	.LBB1_6
+  jump at 244: je	.LBB1_4
+  jump at 246: jne	.LBB1_7
+  jump at 249: jmp	.LBB1_5
+  jump at 255: jmp	.LBB1_5
+  jumps=6 cmovs=0
+Symbol: encode_26bit
+  jump at 511: jne	.LBB2_1
+  jumps=1 cmovs=0
+Symbol: decode_l24_torus_16q
+  jump at 1305: jne	.LBB5_2
+  jump at 1312: jne	.LBB5_1
+  jump at 2450: ja	.LBB5_49
+  jump at 2457: jae	.LBB5_50
+  jump at 2464: jae	.LBB5_51
+  jump at 2470: jae	.LBB5_52
+  jump at 2766: jne	.LBB5_10
+  jump at 2770: jne	.LBB5_9
+  jump at 2775: jne	.LBB5_8
+  jump at 2778: jne	.LBB5_7
+  jump at 2782: jne	.LBB5_6
+  jump at 2952: ja	.LBB5_48
+  jump at 3122: ja	.LBB5_47
+  jump at 3299: jne	.LBB5_27
+  jump at 3328: jne	.LBB5_29
+  jump at 3344: jne	.LBB5_31
+  jump at 3463: jne	.LBB5_33
+  jump at 3492: jne	.LBB5_35
+  jump at 3508: jne	.LBB5_37
+  jump at 3513: jne	.LBB5_26
+  jump at 3516: jne	.LBB5_25
+  jump at 3537: jne	.LBB5_23
+  jump at 3615: jne	.LBB5_42
+  jump at 3927: jne	.LBB5_21
+  jump at 3931: jne	.LBB5_20
+  jump at 3935: jne	.LBB5_5
+  jumps=26 cmovs=0
+PASS: no div/idiv mnemonics in the three bodies. Review jumps manually.

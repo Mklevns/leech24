@@ -1,0 +1,4 @@
+=== LEECH-24 Single-Block Latency (q = 3329, 1000 iters) ===
+  leech24-core (CT1 i64 scalar) :  2515.76 us/block  (25157.55 us / 10 blocks)
+  leech24-simd (u32 scalar)     :  2179.12 us/block  (21791.16 us / 10 blocks)  [1.15x]
+  leech24-simd (AVX2/AVX-512)   :    11.49 us/block  (114.92 us / 10 blocks)  [218.92x]

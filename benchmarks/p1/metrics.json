@@ -1,0 +1,49 @@
+{
+  "arch": "x86_64",
+  "backend": {
+    "avx512": "Avx512",
+    "default": "Avx2"
+  },
+  "core": 0,
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "os": "Linux",
+  "revision": "P1",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "schema": 1,
+  "us": {
+    "avx512": {
+      "a.decaps.median": 183.69,
+      "a.decaps.p99": 190.37,
+      "a.encaps.median": 51.69,
+      "b.decaps.median": 184.05,
+      "b.decaps.p99": 193.09,
+      "b.encaps.median": 51.78,
+      "baseline.decaps.median": 76.61,
+      "baseline.decaps.p99": 82.75,
+      "baseline.encaps.median": 51.95,
+      "dispatch": 10.91,
+      "keygen.median": 46.3,
+      "keygen.p95": 49.21,
+      "keygen.p99": 68.67,
+      "scalar_i64": 2419.26,
+      "scalar_u32": 2344.0
+    },
+    "default": {
+      "a.decaps.median": 189.04,
+      "a.decaps.p99": 197.97,
+      "a.encaps.median": 51.75,
+      "b.decaps.median": 189.64,
+      "b.decaps.p99": 201.62,
+      "b.encaps.median": 51.85,
+      "baseline.decaps.median": 76.58,
+      "baseline.decaps.p99": 81.48,
+      "baseline.encaps.median": 52.08,
+      "dispatch": 11.49,
+      "keygen.median": 46.45,
+      "keygen.p95": 49.27,
+      "keygen.p99": 57.47,
+      "scalar_i64": 2515.76,
+      "scalar_u32": 2179.12
+    }
+  }
+}

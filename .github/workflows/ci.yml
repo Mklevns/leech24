@@ -1,0 +1,67 @@
+name: Workspace verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    container: rust:1-trixie
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python and OpenSSL with ML-KEM
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 openssl
+      - name: Check workspace, NIST vectors and both OpenSSL directions
+        run: bash scripts/verify.sh --tests-only
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain
+      - run: cargo test --workspace --locked --release --all-features
+      - name: Report runtime dispatch
+        run: cargo test --locked --release -p leech24-simd --all-features --test differential_fuzz backend_coverage -- --nocapture
+  backends:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            features: default
+            backend: Scalar
+          - runner: ubuntu-latest
+            features: default
+            backend: Avx2
+          - runner: ubuntu-latest
+            features: avx512
+            backend: Avx512
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check host capabilities
+        id: cpu
+        shell: bash
+        run: |
+          supported=yes
+          case "${{ matrix.backend }}" in
+            Avx2) grep -qw avx2 /proc/cpuinfo || supported=no ;;
+            Avx512) grep -qw avx512f /proc/cpuinfo && grep -qw avx512bw /proc/cpuinfo || supported=no ;;
+          esac
+          echo "supported=$supported" >> "$GITHUB_OUTPUT"
+          if [[ $supported == no ]]; then
+            echo "::warning::${{ matrix.backend }} unavailable on this runner. Native coverage skipped."
+            echo "Skipped ${{ matrix.backend }} (CPU unsupported)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Require native backend and compare against reference
+        if: steps.cpu.outputs.supported == 'yes'
+        env:
+          REQUIRE_BACKEND: ${{ matrix.backend }}
+        run: cargo test --locked --release -p leech24-simd --features ${{ matrix.features }} --test differential_fuzz -- --nocapture

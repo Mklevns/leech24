@@ -1,0 +1,19 @@
+[package]
+name = "leech24-kem"
+version = "0.1.0"
+edition = "2021"
+description = "Pillar 4: Experimental FO ML-KEM-768 + LEECH-24 (truncated v_0..239) KEM and Pareto benchmark"
+license = "MIT OR Apache-2.0"
+
+[features]
+default = []
+avx512 = ["leech24-simd/avx512"]
+
+[dependencies]
+leech24-core.workspace = true
+leech24-simd.workspace = true
+sha3 = "0.10"
+getrandom = "0.4"
+zeroize = "1.9"
+subtle.workspace = true
+

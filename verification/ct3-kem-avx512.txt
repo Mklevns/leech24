@@ -1,0 +1,7 @@
+
+running 1 bench
+bench ct3_decaps_fo_implicit_rejection seeded with 0x7e04c2c9349bf669
+bench ct3_decaps_fo_implicit_rejection ... : n == +0.001M, max t = +1.66484, max tau = +0.05273, (5/tau)^2 = 8992
+
+dudect benches complete
+

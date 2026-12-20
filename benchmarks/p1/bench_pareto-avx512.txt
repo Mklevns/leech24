@@ -1,0 +1,8 @@
+=== Pillar 4 End-to-End ML-KEM-768 / LEECH-24 Pareto Benchmark (300 iters) ===
+Shared KeyGen (pk = 1184 B): median =   46.30 us | P95 =   49.21 us | P99 =   68.67 us
+
+Variant                          |  ct (B) | ct+pk(B) |  Encap med |  Decap med |  Decap P99
+--------------------------------------------------------------------------------------------
+FIPS 203 ML-KEM-768 (Baseline)   |    1088 |     2272 |   51.95 us |   76.61 us |   82.75 us
+LEECH-24-768-A (du=9, dv=4)      |     984 |     2168 |   51.69 us |  183.69 us |  190.37 us
+LEECH-24-768-B (du=9, dv=5)      |    1014 |     2198 |   51.78 us |  184.05 us |  193.09 us

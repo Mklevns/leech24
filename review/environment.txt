@@ -1,0 +1,15 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+OpenSSL 4.0.4 1 Dec 2026 (Library: OpenSSL 4.0.4 1 Dec 2026)
+Python 3.15.2
+git version 2.56.1
+gzip 1.14
+Build command  CARGO_NET_OFFLINE=true bash scripts/verify.sh --tests-only
+Paper renderer  ReportLab 4.4.9
+a676816b4323850cd61497ffcd8f3d61f3a453f2fd85bb433730f9c7fb7c16b7  Cargo.lock

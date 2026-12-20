@@ -1,7 +1,8 @@
-# leech24
-Rust implementation of a Leech-24 lattice decoder with AVX2 and AVX-512 acceleration, featuring experimental ML-KEM-768 variants that reduce cipher-text sizes by up to 9.6%, with reproducible benchmarks and automated testing.
+# Leech24
 
-# Leech24 research prototype
+**[v0.2.0-research](https://github.com/Mklevns/leech24/releases/tag/v0.2.0-research)** · [Review guide](review/README.md) · [Paper](research/paper.md) · [Specification](research/specification.md) · [Parameters](research/parameters.json)
+
+The release freezes the P2 implementation for independent review. The paper reports the observed ciphertext savings and receiver costs. The two experimental formats have no production recommendation.
 
 This repository contains a scalar Leech lattice decoder, SIMD backends, an ML-KEM-768 baseline and two experimental KEM variants. All five crates share the root Cargo workspace, release profile and lockfile.
 

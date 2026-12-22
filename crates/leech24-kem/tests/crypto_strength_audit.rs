@@ -48,7 +48,7 @@ fn audit_1_high_volume_empirical_dfr_stress() {
         let mut z = [0u8; 32];
         rng.fill(&mut d);
         rng.fill(&mut z);
-        let (ek, dk) = keygen(&d, &z);
+        let (ek, dk) = keygen(variant, &d, &z);
 
         let mut failures = 0usize;
         for _ in 0..TRIALS {
@@ -84,7 +84,7 @@ fn audit_2_fo_implicit_rejection_per_byte() {
         rng.fill(&mut z);
         rng.fill(&mut m);
 
-        let (ek, dk) = keygen(&d, &z);
+        let (ek, dk) = keygen(variant, &d, &z);
         let (ss_enc, ct) = encaps(variant, &ek, &m).unwrap();
 
         // Flip a bit in EVERY byte of the ciphertext (both u and v regions)
@@ -117,7 +117,7 @@ fn audit_3_ciphertext_entropy_uniformity_and_avalanche() {
         let mut z = [0u8; 32];
         rng.fill(&mut d);
         rng.fill(&mut z);
-        let (ek, _dk) = keygen(&d, &z);
+        let (ek, _dk) = keygen(variant, &d, &z);
 
         // 3A. Byte-level Shannon entropy & Chi-squared uniformity over 200 ciphertexts
         let mut counts = [0u64; 256];

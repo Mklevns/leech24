@@ -58,15 +58,16 @@ use leech24_kem::{generate_keypair, Ciphertext, Error, KemVariant};
 
 fn example() -> Result<(), Error> {
     let variant = KemVariant::MlKem768Baseline;
-    let (public, private) = generate_keypair()?;
-    let (sent, ciphertext) = public.encapsulate(variant)?;
+    let (public, private) = generate_keypair(variant)?;
+    let (sent, ciphertext) = public.encapsulate()?;
     let received = Ciphertext::from_bytes(variant, ciphertext.as_bytes())?;
-    let recovered = private.decapsulate(&received);
+    let recovered = private.decapsulate(&received)?;
     assert!(sent.as_bytes() == recovered.as_bytes());
     Ok(())
 }
 ```
 
+* Each key belongs to one variant. Key generation is domain-separated, so one seed gives a different key pair per variant. generate_keypair takes the variant, encapsulate uses the key's variant, and decapsulate returns Error::VariantMismatch for a ciphertext imported for another variant. Key bytes do not record a variant, so both from_bytes functions take it from the caller.
 * EncapsulationKey::from_bytes checks length and canonical encoding. DecapsulationKey::from_bytes checks the expanded key length, polynomial encodings, embedded public key and its stored hash. These checks do not establish ownership or key provenance.
 * Select the expected variant in the calling protocol. Ciphertext::from_bytes checks its length and retains that variant. Same-length invalid ciphertexts follow implicit rejection.
 * generate_keypair and encapsulate use getrandom. OS randomness errors propagate to the caller. The typed private key, shared secret and random input buffers use zeroize on drop. Caller-owned copies, deterministic test buffers and all internal arithmetic temporaries are outside this guarantee.

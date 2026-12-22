@@ -28,6 +28,7 @@ fn openssl_both_directions() {
     der.extend(0..64);
     fs::write(dir.join("key.der"), der).unwrap();
     let (ek, dk) = keygen(
+        V,
         &std::array::from_fn(|i| i as u8),
         &std::array::from_fn(|i| 32 + i as u8),
     );

@@ -7,9 +7,10 @@
 //! - `Leech24_768B`    : `(d_u = 9,  d_v = 5)`, truncated `v_{0..239}` (`10 x Lambda_24`) -> **1,014 B** (-6.8%).
 //!
 //! Domain separation: the Leech variants append an ASCII label to the inputs of `G`
-//! (`G(m || H(ek) || label)`) and insert it into `J` (`J(z || label || c)`). The
-//! baseline label is empty, so its hashes are exactly those of FIPS 203. The same
-//! message therefore yields unrelated coins and shared secrets under each variant.
+//! in key generation (`G(d || k || label)`) and encapsulation (`G(m || H(ek) || label)`),
+//! and insert it into `J` (`J(z || label || c)`). The baseline label is empty, so its
+//! hashes are exactly those of FIPS 203. One seed therefore gives an unrelated key pair
+//! per variant, and one message gives unrelated coins and shared secrets per variant.
 
 use leech24_core::MLKEM_Q;
 use crate::q8_codec::{decode_256bit_10blocks_q8_simd, encode_256bit_10blocks_q8};
@@ -73,7 +74,7 @@ impl KemVariant {
         EK_BYTES
     }
 
-    /// Domain-separation label for the `G` and `J` inputs. Empty for the FIPS 203
+    /// Domain-separation label for the key-generation `G`, encapsulation `G` and `J` inputs. Empty for the FIPS 203
     /// baseline; distinct, fixed ASCII strings for the experimental variants.
     pub const fn domain_label(self) -> &'static [u8] {
         match self {
@@ -135,9 +136,12 @@ fn decode_polyvec_12(bytes: &[u8]) -> [[i16; 256]; K] {
     v
 }
 
-/// Generates an ML-KEM-768 / LEECH-24-768 keypair `(ek, dk)` from 64 bytes of randomness `(d, z)`.
-pub fn keygen(d: &[u8; 32], z: &[u8; 32]) -> ([u8; EK_BYTES], [u8; DK_BYTES]) {
-    let (rho, sigma) = hash_g(d, &[K as u8], &[]);
+/// Generates a keypair `(ek, dk)` for `variant` from 64 bytes of randomness `(d, z)`.
+///
+/// The variant's domain label enters `G(d || k || label)`, so one seed gives unrelated
+/// keys per variant. The baseline label is empty (FIPS 203 `ML-KEM.KeyGen_internal`).
+pub fn keygen(variant: KemVariant, d: &[u8; 32], z: &[u8; 32]) -> ([u8; EK_BYTES], [u8; DK_BYTES]) {
+    let (rho, sigma) = hash_g(d, &[K as u8], variant.domain_label());
 
     let mut a_hat = [[[0i16; 256]; K]; K];
     for i in 0..K {

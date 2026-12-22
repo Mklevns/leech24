@@ -33,7 +33,7 @@ fn test_roundtrip_all_variants() {
             fill_deterministic(0x2000 + trial * 3 + 1, &mut z);
             fill_deterministic(0x3000 + trial * 3 + 2, &mut m);
 
-            let (ek, dk) = keygen(&d, &z);
+            let (ek, dk) = keygen(variant, &d, &z);
             let (ss_enc, ct) = encaps(variant, &ek, &m).unwrap();
             assert_eq!(ct.len(), variant.ct_bytes());
 
@@ -57,7 +57,7 @@ fn test_fo_implicit_rejection_on_tampered_ciphertext() {
         fill_deterministic(0xABCD_0002, &mut z);
         fill_deterministic(0xABCD_0003, &mut m);
 
-        let (ek, dk) = keygen(&d, &z);
+        let (ek, dk) = keygen(variant, &d, &z);
         let (ss_enc, mut ct) = encaps(variant, &ek, &m).unwrap();
 
         // Flip a single bit in the ciphertext
@@ -96,15 +96,30 @@ fn variants_are_domain_separated() {
     fill_deterministic(0xD05E_0001, &mut d);
     fill_deterministic(0xD05E_0002, &mut z);
     fill_deterministic(0xD05E_0003, &mut m);
-    let (ek, dk) = keygen(&d, &z);
 
-    // One key and one message: each variant must derive an unrelated shared secret,
-    // and the u component (which depends only on the coins) must differ too.
+    // Key generation: one seed (d, z) gives an unrelated key pair per variant.
+    let keys: Vec<_> = variants.iter().map(|&v| keygen(v, &d, &z)).collect();
+    let secret_len = 384 * 3;
+    for i in 0..keys.len() {
+        for j in i + 1..keys.len() {
+            assert_ne!(keys[i].0, keys[j].0, "public keys collide across variants");
+            assert_ne!(
+                keys[i].1[..secret_len],
+                keys[j].1[..secret_len],
+                "secret vectors collide across variants"
+            );
+        }
+    }
+
+    // Encapsulation: the raw deterministic API does not bind keys to variants, so
+    // encapsulation must separate on its own. One key and one message must give an
+    // unrelated shared secret per variant, and the coin-dependent u must differ too.
+    let (ek, dk) = &keys[0];
     let outputs: Vec<_> = variants
         .iter()
         .map(|&v| {
-            let (ss, ct) = encaps(v, &ek, &m).unwrap();
-            assert_eq!(decaps(v, &dk, &ct).unwrap(), ss);
+            let (ss, ct) = encaps(v, ek, &m).unwrap();
+            assert_eq!(decaps(v, dk, &ct).unwrap(), ss);
             (ss, ct)
         })
         .collect();

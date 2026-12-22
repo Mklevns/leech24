@@ -9,6 +9,8 @@ pub enum Error {
     NonCanonicalKey,
     KeyHashMismatch,
     Randomness,
+    /// The ciphertext was imported for a different variant than the key.
+    VariantMismatch { key: KemVariant, ciphertext: KemVariant },
 }
 
 impl std::fmt::Display for Error {
@@ -20,13 +22,28 @@ impl std::fmt::Display for Error {
             Self::NonCanonicalKey => f.write_str("noncanonical key coefficient"),
             Self::KeyHashMismatch => f.write_str("embedded public key hash mismatch"),
             Self::Randomness => f.write_str("OS randomness unavailable"),
+            Self::VariantMismatch { key, ciphertext } => write!(
+                f,
+                "ciphertext variant {} does not match key variant {}",
+                ciphertext.name(),
+                key.name()
+            ),
         }
     }
 }
 impl std::error::Error for Error {}
 
-pub struct EncapsulationKey([u8; EK_BYTES]);
-pub struct DecapsulationKey(Zeroizing<[u8; DK_BYTES]>);
+/// A public key bound to one variant. Key generation is domain-separated per variant,
+/// so a key is only ever used with the variant it was generated or imported for.
+pub struct EncapsulationKey {
+    variant: KemVariant,
+    bytes: [u8; EK_BYTES],
+}
+/// A private key bound to one variant; see [`EncapsulationKey`].
+pub struct DecapsulationKey {
+    variant: KemVariant,
+    bytes: Zeroizing<[u8; DK_BYTES]>,
+}
 pub struct SharedSecret(Zeroizing<[u8; 32]>);
 pub struct Ciphertext {
     variant: KemVariant,
@@ -85,37 +102,58 @@ fn random() -> Result<Zeroizing<[u8; 32]>, Error> {
     getrandom::fill(&mut *seed).map_err(|_| Error::Randomness)?;
     Ok(seed)
 }
-pub fn generate_keypair() -> Result<(EncapsulationKey, DecapsulationKey), Error> {
+/// Generates a fresh key pair for `variant` from OS randomness.
+pub fn generate_keypair(variant: KemVariant) -> Result<(EncapsulationKey, DecapsulationKey), Error> {
     let d = random()?;
     let z = random()?;
-    let (ek, dk) = kem::keygen(&d, &z);
-    Ok((EncapsulationKey(ek), DecapsulationKey(Zeroizing::new(dk))))
+    let (ek, dk) = kem::keygen(variant, &d, &z);
+    Ok((
+        EncapsulationKey { variant, bytes: ek },
+        DecapsulationKey { variant, bytes: Zeroizing::new(dk) },
+    ))
 }
 impl EncapsulationKey {
-    pub fn from_bytes(input: &[u8]) -> Result<Self, Error> {
-        Ok(Self(*public(input)?))
+    /// Imports a public key for `variant`. The bytes do not record a variant, so the
+    /// caller asserts it; the checks cover length and canonical encoding only.
+    pub fn from_bytes(variant: KemVariant, input: &[u8]) -> Result<Self, Error> {
+        Ok(Self { variant, bytes: *public(input)? })
     }
     pub fn as_bytes(&self) -> &[u8; EK_BYTES] {
-        &self.0
+        &self.bytes
     }
-    pub fn encapsulate(&self, variant: KemVariant) -> Result<(SharedSecret, Ciphertext), Error> {
+    pub fn variant(&self) -> KemVariant {
+        self.variant
+    }
+    /// Encapsulates under the key's own variant.
+    pub fn encapsulate(&self) -> Result<(SharedSecret, Ciphertext), Error> {
         let m = random()?;
-        let (s, bytes) = kem::encaps(variant, &self.0, &m);
+        let (s, bytes) = kem::encaps(self.variant, &self.bytes, &m);
         Ok((
             SharedSecret(Zeroizing::new(s)),
-            Ciphertext { variant, bytes },
+            Ciphertext { variant: self.variant, bytes },
         ))
     }
 }
 impl DecapsulationKey {
-    pub fn from_bytes(input: &[u8]) -> Result<Self, Error> {
-        Ok(Self(Zeroizing::new(*private(input)?)))
+    /// Imports a private key for `variant`. The bytes do not record a variant, so the
+    /// caller asserts it; see [`EncapsulationKey::from_bytes`].
+    pub fn from_bytes(variant: KemVariant, input: &[u8]) -> Result<Self, Error> {
+        Ok(Self { variant, bytes: Zeroizing::new(*private(input)?) })
     }
     pub fn as_bytes(&self) -> &[u8; DK_BYTES] {
-        &self.0
+        &self.bytes
     }
-    pub fn decapsulate(&self, ct: &Ciphertext) -> SharedSecret {
-        SharedSecret(Zeroizing::new(kem::decaps(ct.variant, &self.0, &ct.bytes)))
+    pub fn variant(&self) -> KemVariant {
+        self.variant
+    }
+    /// Decapsulates a ciphertext of the key's own variant. A ciphertext imported for
+    /// another variant is an error; same-variant invalid ciphertexts follow implicit
+    /// rejection and return a pseudorandom secret.
+    pub fn decapsulate(&self, ct: &Ciphertext) -> Result<SharedSecret, Error> {
+        if ct.variant != self.variant {
+            return Err(Error::VariantMismatch { key: self.variant, ciphertext: ct.variant });
+        }
+        Ok(SharedSecret(Zeroizing::new(kem::decaps(ct.variant, &self.bytes, &ct.bytes))))
     }
 }
 impl Ciphertext {

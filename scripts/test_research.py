@@ -14,7 +14,7 @@ class ResearchTests(unittest.TestCase):
         fixture = ROOT / "crates/leech24-kem/tests/vectors/research.txt"
         fields = dict(line.split("=") for line in fixture.read_text().splitlines())
         sizes = params["bytes"]
-        expected = {key: sizes[key] for key in ("d", "z", "ek", "dk")}
+        expected = {key: sizes[key] for key in ("d", "z")}
         codec = params["leech"]
         self.assertEqual((codec["blocks"] - 1) * codec["bits"] + codec["last_bits"], 8 * sizes["m"])
         ring = params["ring"]
@@ -23,7 +23,7 @@ class ResearchTests(unittest.TestCase):
             self.assertEqual(variant["v_count"], count)
             bits = ring["k"] * ring["n"] * variant["du"] + count * variant["dv"]
             self.assertEqual(bits, 8 * variant["ct_bytes"])
-            for field in ("m", "ss"):
+            for field in ("ek", "dk", "m", "ss"):
                 expected[f"{name}.{field}"] = sizes[field]
             expected[f"{name}.ct"] = variant["ct_bytes"]
         self.assertEqual({k: len(bytes.fromhex(v)) for k, v in fields.items()}, expected)

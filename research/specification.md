@@ -25,7 +25,7 @@ Decompress(t,d) = floor((3329 * t + 2^(d-1)) / 2^d)
 
 ## 2. Keys and encryption
 
-Use FIPS 203 Algorithms 13 and 16 with k = 3. In particular, derive the matrix and noise seeds from G(d || 0x03). The 1,184-byte public key ek contains three 384-byte encodings of the transformed public vector followed by the 32-byte matrix seed. The 2,400-byte expanded key dk contains the 1,152-byte encoded transformed secret, ek, H(ek) and z.
+Use FIPS 203 Algorithms 13 and 16 with k = 3. In particular, derive the matrix and noise seeds from G(d || 0x03 || L). With the empty baseline label this is the FIPS 203 derivation, and one seed d gives an unrelated key pair for each format. The 1,184-byte public key ek contains three 384-byte encodings of the transformed public vector followed by the 32-byte matrix seed. The 2,400-byte expanded key dk contains the 1,152-byte encoded transformed secret, ek, H(ek) and z.
 
 For encapsulation compute (K, coins) = G(m || H(ek) || L). Follow Algorithm 14 through sampling and polynomial operations. With A the expanded matrix, t the public vector and r, e1, e2 the sampled encryption polynomials in coefficient notation, compute
 
@@ -54,8 +54,8 @@ Validate byte counts before unpacking. Reject 12-bit key coefficients outside [0
 
 Unpack and decompress u and the transmitted part of v. Compute the full product of the secret vector with u as in FIPS 203 Algorithm 15. Subtract the corresponding coefficients from v modulo q. For the baseline apply Compress(x,1) and pack. For the experimental variants decode the first 240 residues as in section 3.
 
-Given recovered m', compute (K', coins') = G(m' || H(ek) || L). Re-encrypt m' with coins' under the same variant. Return K' on byte equality and J(z || L || ciphertext) otherwise. Key generation uses no label, so one key pair is valid for every format. The label separates the derived secrets, not the keys. A wrong-length input is an import error. A same-length mismatch returns a 32-byte result without an explicit validity indicator.
+Given recovered m', compute (K', coins') = G(m' || H(ek) || L). Re-encrypt m' with coins' under the same variant. Return K' on byte equality and J(z || L || ciphertext) otherwise. Because key generation is labelled, a key pair belongs to the format it was generated for. The key encodings do not record the format, so an importer must state it. The typed interface keeps the format with each key, encapsulates under it and rejects a ciphertext imported for another format. A wrong-length input is an import error. A same-length mismatch returns a 32-byte result without an explicit validity indicator.
 
 ## 5. Conformance boundary
 
-For the public fixture, read lowercase hex fields d, z, ek, dk and the fields m, ct and ss prefixed by each variant ID. Compare every byte in both directions. These are implementation-generated examples. Only the baseline has external [NIST ACVP sample cases](../crates/leech24-kem/tests/vectors/README.md) and OpenSSL interoperability checks. The specification defines behavior and makes no assertion of security equivalence or deployment suitability.
+For the public fixture, read lowercase hex fields d and z, and the fields ek, dk, m, ct and ss prefixed by each variant ID. All three key pairs derive from the same d and z. Compare every byte in both directions. These are implementation-generated examples. Only the baseline has external [NIST ACVP sample cases](../crates/leech24-kem/tests/vectors/README.md) and OpenSSL interoperability checks. The specification defines behavior and makes no assertion of security equivalence or deployment suitability.

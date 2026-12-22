@@ -18,7 +18,7 @@ fn nist_acvp_ml_kem_768() {
         let id = f[1];
         let (idx, ok) = match f[0] {
             "keyGen" => {
-                let (ek, dk) = keygen(&seed(2), &seed(3));
+                let (ek, dk) = keygen(V, &seed(2), &seed(3));
                 (0, ek.as_slice() == bytes(4) && dk.as_slice() == bytes(5))
             }
             "encapsulation" => {
@@ -28,11 +28,11 @@ fn nist_acvp_ml_kem_768() {
             "decapsulation" => (2, decaps(V, &bytes(2), &bytes(3)).unwrap() == seed(4)),
             "decapsulationKeyCheck" => (
                 3,
-                DecapsulationKey::from_bytes(&bytes(2)).is_ok() == f[3].parse::<bool>().unwrap(),
+                DecapsulationKey::from_bytes(V, &bytes(2)).is_ok() == f[3].parse::<bool>().unwrap(),
             ),
             "encapsulationKeyCheck" => (
                 4,
-                EncapsulationKey::from_bytes(&bytes(2)).is_ok() == f[3].parse::<bool>().unwrap(),
+                EncapsulationKey::from_bytes(V, &bytes(2)).is_ok() == f[3].parse::<bool>().unwrap(),
             ),
             _ => panic!("unknown ACVP group"),
         };

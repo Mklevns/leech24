@@ -1,9 +1,20 @@
-//! Optimized AVX-512BW `u32x16` Leech lattice decoder (`x86_64`, `--features avx512`) — v3b.
+//! AVX-512BW `u32x16` Leech lattice decoder (`x86_64`, `--features avx512`).
+//!
+//! Same structure as the AVX2 backend, with 16 hexacodewords per vector:
+//! - Equal-distance paths of one hexacodeword are ordered in-lane by a 12-bit key of
+//!   per-column lexicographic ranks, which reproduces the reference prefix comparison.
+//! - Every hexacodeword is reconstructed with register shuffles and compared.
+//!
+//! The control flow and memory addresses depend only on public loop indices: there is
+//! no pruning on path metrics, no data-dependent fallback and no table lookup indexed by
+//! a decoded backpointer.
 
 use core::arch::x86_64::*;
 use leech24_core::{DecodeResult, HEXACODE};
 
-use crate::scalar_u32::{ct_eq_u32, ct_lt_u32, precompute_1d, precompute_columns, HEX_COL_I32};
+use crate::scalar_u32::{
+    ct_eq_u32, ct_lt_u32, ct_lt_u64, pack_e4, precompute_1d, precompute_columns, HEX_COL_I32,
+};
 
 #[target_feature(enable = "avx512f,avx512bw")]
 #[inline]
@@ -45,70 +56,6 @@ fn ct_select_u32(a: u32, b: u32, take_b: u8) -> u32 {
     (a & !mask) | (b & mask)
 }
 
-#[target_feature(enable = "avx512f,avx512bw")]
-unsafe fn resolve_single_word_exact_avx512(
-    col_d: &[[[[[u32; 2]; 2]; 4]; 2]; 6],
-    col_e: &[[[[[[i16; 4]; 2]; 2]; 4]; 2]; 6],
-    col_c: &[[[[[[u8; 4]; 2]; 2]; 4]; 2]; 6],
-    p: usize,
-    m: usize,
-    w_idx: usize,
-) -> (u32, [i16; 32], [u8; 32]) {
-    let w = HEXACODE[w_idx];
-    let target_state = (p << 1) | m;
-
-    let mut st_d = [u32::MAX; 4];
-    let mut st_e = [[0i16; 32]; 4];
-    let mut st_c = [[0u8; 32]; 4];
-
-    let sym0 = w[0] as usize;
-    for b0 in 0..2 {
-        for hc in 0..2 {
-            let s = (b0 << 1) | hc;
-            st_d[s] = col_d[0][p][sym0][b0][hc];
-            st_e[s][0..4].copy_from_slice(&col_e[0][p][sym0][b0][hc]);
-            st_c[s][0..4].copy_from_slice(&col_c[0][p][sym0][b0][hc]);
-        }
-    }
-
-    for col in 1..6 {
-        let base = col * 4;
-        let sym = w[col] as usize;
-        let mut nxt_d = [u32::MAX; 4];
-        let mut nxt_e = [[0i16; 32]; 4];
-        let mut nxt_c = [[0u8; 32]; 4];
-
-        for prev_s in 0..4 {
-            let pd = st_d[prev_s];
-            for b0 in 0..2 {
-                for hc in 0..2 {
-                    let ns = prev_s ^ ((b0 << 1) | hc);
-                    let cand_d = pd + col_d[col][p][sym][b0][hc];
-
-                    let mut cand_e = st_e[prev_s];
-                    let mut cand_c = st_c[prev_s];
-                    cand_e[base..base + 4].copy_from_slice(&col_e[col][p][sym][b0][hc]);
-                    cand_c[base..base + 4].copy_from_slice(&col_c[col][p][sym][b0][hc]);
-
-                    let cur_d = nxt_d[ns];
-                    let lt = ct_lt_u32(cand_d, cur_d).unwrap_u8();
-                    let eq = ct_eq_u32(cand_d, cur_d).unwrap_u8();
-                    let lex = avx512_lex_gt_24(&cand_e, &nxt_e[ns]);
-                    let better = lt | (eq & lex);
-
-                    nxt_d[ns] = ct_select_u32(cur_d, cand_d, better);
-                    avx512_select_state(&mut nxt_e[ns], &cand_e, &mut nxt_c[ns], &cand_c, better);
-                }
-            }
-        }
-        st_d = nxt_d;
-        st_e = nxt_e;
-        st_c = nxt_c;
-    }
-
-    (st_d[target_state], st_e[target_state], st_c[target_state])
-}
-
 /// Bit-exact AVX-512BW `u32x16` Vardy-Be'ery MLD decoder.
 ///
 /// # Safety
@@ -125,7 +72,6 @@ pub unsafe fn decode_l24_u32_avx512(y: &[i64; 24], q: u32) -> DecodeResult {
     }
 
     let zero = _mm512_setzero_si512();
-    let ones = _mm512_set1_epi32(1);
 
     for m in 0..2usize {
         let (col_d, col_e, col_c) = precompute_columns(&d1d, &e1d, &c1d, m);
@@ -133,8 +79,24 @@ pub unsafe fn decode_l24_u32_avx512(y: &[i64; 24], q: u32) -> DecodeResult {
         for p in 0..2usize {
             let target_state = (p << 1) | m;
 
+            // Column metric and lexicographic-rank tables, one lane per hexacode symbol.
             let mut tbl = [[zero; 4]; 6];
+            let mut rank_tbl = [[zero; 4]; 6];
             for col in 0..6 {
+                let mut rank = [[0i32; 4]; 4]; // [t][sym]
+                for sym in 0..4 {
+                    let mut pk = [0u64; 4];
+                    for t in 0..4 {
+                        pk[t] = pack_e4(col_e[col][p][sym][t >> 1][t & 1]);
+                    }
+                    for t in 0..4 {
+                        let mut r = 0i32;
+                        for u in 0..4 {
+                            r += ct_lt_u64(pk[u], pk[t]).unwrap_u8() as i32;
+                        }
+                        rank[t][sym] = r;
+                    }
+                }
                 for t in 0..4 {
                     let b0 = t >> 1;
                     let hc = t & 1;
@@ -144,13 +106,14 @@ pub unsafe fn decode_l24_u32_avx512(y: &[i64; 24], q: u32) -> DecodeResult {
                     buf[2] = col_d[col][p][2][b0][hc] as i32;
                     buf[3] = col_d[col][p][3][b0][hc] as i32;
                     tbl[col][t] = _mm512_loadu_si512(buf.as_ptr() as *const __m512i);
+                    let mut rbuf = [0i32; 16];
+                    rbuf[..4].copy_from_slice(&rank[t]);
+                    rank_tbl[col][t] = _mm512_loadu_si512(rbuf.as_ptr() as *const __m512i);
                 }
             }
 
             let mut d_out = [0u32; 64];
             let mut bp_out = [0u32; 64];
-            let mut tie_out = [0u32; 64];
-            let mut chunk_min = _mm512_set1_epi32(-1i32);
 
             for chunk in 0..4usize {
                 let w_base = chunk * 16;
@@ -168,7 +131,12 @@ pub unsafe fn decode_l24_u32_avx512(y: &[i64; 24], q: u32) -> DecodeResult {
                     _mm512_set1_epi32(2),
                     _mm512_set1_epi32(3),
                 ];
-                let mut st_tie = [zero; 4];
+                let mut st_key = [
+                    _mm512_permutexvar_epi32(idx0, rank_tbl[0][0]),
+                    _mm512_permutexvar_epi32(idx0, rank_tbl[0][1]),
+                    _mm512_permutexvar_epi32(idx0, rank_tbl[0][2]),
+                    _mm512_permutexvar_epi32(idx0, rank_tbl[0][3]),
+                ];
 
                 for col in 1..6usize {
                     let shift = (col * 2) as i32;
@@ -179,87 +147,92 @@ pub unsafe fn decode_l24_u32_avx512(y: &[i64; 24], q: u32) -> DecodeResult {
                         _mm512_permutexvar_epi32(idx, tbl[col][2]),
                         _mm512_permutexvar_epi32(idx, tbl[col][3]),
                     ];
+                    let rk = [
+                        _mm512_permutexvar_epi32(idx, rank_tbl[col][0]),
+                        _mm512_permutexvar_epi32(idx, rank_tbl[col][1]),
+                        _mm512_permutexvar_epi32(idx, rank_tbl[col][2]),
+                        _mm512_permutexvar_epi32(idx, rank_tbl[col][3]),
+                    ];
 
                     let mut nxt_d = [zero; 4];
                     let mut nxt_bp = [zero; 4];
-                    let mut nxt_tie = [zero; 4];
+                    let mut nxt_key = [zero; 4];
 
                     for ns in 0..4usize {
                         let mut cur_d = _mm512_add_epi32(st_d[ns], cd[0]);
                         let mut cur_bp = st_bp[ns];
-                        let mut cur_tie = st_tie[ns];
+                        let mut cur_key = _mm512_or_si512(_mm512_slli_epi32(st_key[ns], 2), rk[0]);
 
                         for t in 1..4usize {
                             let prev_s = ns ^ t;
                             let cand_d = _mm512_add_epi32(st_d[prev_s], cd[t]);
                             let cand_bp = _mm512_or_si512(st_bp[prev_s], _mm512_set1_epi32((t as i32) << shift));
-                            let cand_tie = st_tie[prev_s];
+                            let cand_key = _mm512_or_si512(_mm512_slli_epi32(st_key[prev_s], 2), rk[t]);
 
                             let k_lt: __mmask16 = _mm512_cmplt_epu32_mask(cand_d, cur_d);
                             let k_eq: __mmask16 = _mm512_cmpeq_epu32_mask(cand_d, cur_d);
+                            // Keys are < 2^12, so the signed compare is exact.
+                            let k_gt: __mmask16 = _mm512_cmpgt_epi32_mask(cand_key, cur_key);
+                            let take = k_lt | (k_eq & k_gt);
 
-                            cur_d = _mm512_mask_mov_epi32(cur_d, k_lt, cand_d);
-                            cur_bp = _mm512_mask_mov_epi32(cur_bp, k_lt, cand_bp);
-                            let merged_tie = _mm512_mask_mov_epi32(cur_tie, k_lt, cand_tie);
-                            cur_tie = _mm512_mask_or_epi32(merged_tie, k_eq, merged_tie, ones);
+                            cur_d = _mm512_mask_mov_epi32(cur_d, take, cand_d);
+                            cur_bp = _mm512_mask_mov_epi32(cur_bp, take, cand_bp);
+                            cur_key = _mm512_mask_mov_epi32(cur_key, take, cand_key);
                         }
 
                         nxt_d[ns] = cur_d;
                         nxt_bp[ns] = cur_bp;
-                        nxt_tie[ns] = cur_tie;
+                        nxt_key[ns] = cur_key;
                     }
 
                     st_d = nxt_d;
                     st_bp = nxt_bp;
-                    st_tie = nxt_tie;
+                    st_key = nxt_key;
                 }
 
-                let fd = st_d[target_state];
-                chunk_min = _mm512_min_epu32(chunk_min, fd);
-                _mm512_storeu_si512(d_out.as_mut_ptr().add(w_base) as *mut __m512i, fd);
+                _mm512_storeu_si512(d_out.as_mut_ptr().add(w_base) as *mut __m512i, st_d[target_state]);
                 _mm512_storeu_si512(bp_out.as_mut_ptr().add(w_base) as *mut __m512i, st_bp[target_state]);
-                _mm512_storeu_si512(tie_out.as_mut_ptr().add(w_base) as *mut __m512i, st_tie[target_state]);
             }
 
-            let mut lanes = [0u32; 16];
-            _mm512_storeu_si512(lanes.as_mut_ptr() as *mut __m512i, chunk_min);
-            let mut mp_min = u32::MAX;
-            for &v in &lanes {
-                mp_min = ct_select_u32(mp_min, v, ct_lt_u32(v, mp_min).unwrap_u8());
-            }
+            // Every hexacodeword is reconstructed and compared: no pruning on metrics.
+            for w_idx in 0..64usize {
+                let w = HEXACODE[w_idx];
+                let bp = bp_out[w_idx];
+                let mut cand_e = [0i16; 32];
+                let mut cand_c = [0u8; 32];
+                for col in 0..6usize {
+                    let t_sel = (bp >> (col * 2)) & 3;
+                    let sym = w[col] as usize;
+                    let base = col * 4;
+                    // The four (b0, hc) entries of this column are contiguous: 4 x [i16; 4]
+                    // (32 bytes) and 4 x [u8; 4] (16 bytes). Load all four and select one
+                    // with a register shuffle, so the memory access does not depend on bp.
+                    let ev = _mm256_loadu_si256(col_e[col][p][sym].as_ptr() as *const __m256i);
+                    let e_idx = _mm256_add_epi32(
+                        _mm256_set1_epi32((t_sel * 2) as i32),
+                        _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1),
+                    );
+                    let e_sel = _mm256_permutevar8x32_epi32(ev, e_idx);
+                    let e64 = _mm_cvtsi128_si64(_mm256_castsi256_si128(e_sel));
+                    core::ptr::write_unaligned(cand_e.as_mut_ptr().add(base) as *mut i64, e64);
 
-            if mp_min <= best_dist {
-                for w_idx in 0..64usize {
-                    let cand_d = d_out[w_idx];
-                    if cand_d <= best_dist {
-                        let (eff_d, cand_e, cand_c) = if tie_out[w_idx] != 0 {
-                            resolve_single_word_exact_avx512(&col_d, &col_e, &col_c, p, m, w_idx)
-                        } else {
-                            let w = HEXACODE[w_idx];
-                            let bp = bp_out[w_idx];
-                            let mut ce = [0i16; 32];
-                            let mut cc = [0u8; 32];
-                            for col in 0..6usize {
-                                let t = ((bp >> (col * 2)) & 3) as usize;
-                                let b0 = t >> 1;
-                                let hc = t & 1;
-                                let sym = w[col] as usize;
-                                let base = col * 4;
-                                ce[base..base + 4].copy_from_slice(&col_e[col][p][sym][b0][hc]);
-                                cc[base..base + 4].copy_from_slice(&col_c[col][p][sym][b0][hc]);
-                            }
-                            (cand_d, ce, cc)
-                        };
-
-                        let lt = ct_lt_u32(eff_d, best_dist).unwrap_u8();
-                        let eq = ct_eq_u32(eff_d, best_dist).unwrap_u8();
-                        let lex = avx512_lex_gt_24(&cand_e, &best_e);
-                        let better = lt | (eq & lex);
-
-                        best_dist = ct_select_u32(best_dist, eff_d, better);
-                        avx512_select_state(&mut best_e, &cand_e, &mut best_c, &cand_c, better);
-                    }
+                    let cv = _mm_loadu_si128(col_c[col][p][sym].as_ptr() as *const __m128i);
+                    let c_idx = _mm_add_epi8(
+                        _mm_set1_epi8((t_sel * 4) as i8),
+                        _mm_setr_epi8(0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3),
+                    );
+                    let c32 = _mm_cvtsi128_si32(_mm_shuffle_epi8(cv, c_idx));
+                    core::ptr::write_unaligned(cand_c.as_mut_ptr().add(base) as *mut i32, c32);
                 }
+
+                let cand_d = d_out[w_idx];
+                let lt = ct_lt_u32(cand_d, best_dist).unwrap_u8();
+                let eq = ct_eq_u32(cand_d, best_dist).unwrap_u8();
+                let lex = avx512_lex_gt_24(&cand_e, &best_e);
+                let better = lt | (eq & lex);
+
+                best_dist = ct_select_u32(best_dist, cand_d, better);
+                avx512_select_state(&mut best_e, &cand_e, &mut best_c, &cand_c, better);
             }
         }
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Removed secret-dependent timing from the AVX2 decoder used by Leech A and B decapsulation. The old decoder skipped hexacodewords by comparing path metrics, fell back to a scalar pass when a word contained equal-distance paths, and read column tables at an index taken from the decoded backpointer. Exact codewords decoded in about twice the time of random inputs. Equal-distance paths are now ordered inside the SIMD lanes by a 12-bit lexicographic rank key. Every word is reconstructed with register shuffles and compared, so control flow and addresses depend only on loop indices. Outputs are unchanged and still match the i64 reference bit for bit. The decoder is about 1.6 times slower per block, so the recorded P2 benchmark figures no longer describe this backend.
+* Added a tie-dense differential test for every backend.
+* Applied the same change to the optional AVX-512 backend. In an interleaved run, its median decode time was 24.0 µs for exact codewords and 13.1 µs for random inputs before the change, and 15.1 µs for both after it.
+
 ## v0.2.0 · 2026-12-19
 
 Full research release of the [frozen implementation](https://github.com/Mklevns/leech24/releases/tag/v0.2.0-research). The original prerelease remains available.

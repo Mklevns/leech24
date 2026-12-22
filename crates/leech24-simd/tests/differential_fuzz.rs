@@ -143,3 +143,27 @@ fn backend_coverage() {
         assert_eq!(selected, required, "requested backend unavailable");
     }
 }
+
+/// Tie-dense inputs: every coordinate lies on a coarse grid (multiples of `q`, `2q` or
+/// `4q`, optionally shifted by one), so many equal-distance trellis paths occur inside a
+/// single hexacodeword. These exercise the in-lane lexicographic tie-breaking directly.
+#[test]
+fn fuzz_trellis_ties_bit_exact() {
+    let mut rng = Rng(0x71E5_0003_C0FF_EE00);
+    let q = MLKEM_Q;
+    let period = 16 * q;
+
+    for idx in 0..300 {
+        let step = [q, 2 * q, 4 * q][idx % 3];
+        let jitter = (idx / 3) % 2 == 1;
+        let mut y = [0i64; 24];
+        for yi in y.iter_mut() {
+            let mut v = step * rng.range(period / step);
+            if jitter {
+                v += rng.range(3) - 1;
+            }
+            *yi = v.rem_euclid(period);
+        }
+        assert_all_backends_match(&y, q, &format!("ties#{idx}"));
+    }
+}

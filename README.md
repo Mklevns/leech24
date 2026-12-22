@@ -20,12 +20,12 @@ This repository contains a scalar Leech lattice decoder, SIMD backends, an ML-KE
 
 ## Wire format
 
-All three use 1,184-byte public keys. The experimental variants encode 240 coefficients of v across ten Leech blocks. Their wire formats differ from ML-KEM-768.
+All three use 1,184-byte public keys. Leech A encodes 192 coefficients of v in eight Leech blocks of 32 bits each. Leech B encodes 240 coefficients in ten blocks of 26 bits. Their wire formats differ from ML-KEM-768.
 
 | Variant | du | dv | Ciphertext bytes | Savings vs baseline |
 | --- | ---: | ---: | ---: | ---: |
 | ML-KEM-768 baseline | 10 | 4 | 1,088 | 0 |
-| Leech A | 9 | 4 | 984 | 104 bytes (9.56%) |
+| Leech A | 9 | 5 | 984 | 104 bytes (9.56%) |
 | Leech B | 9 | 5 | 1,014 | 74 bytes (6.80%) |
 
 ## Evidence and limitations
@@ -58,15 +58,16 @@ use leech24_kem::{generate_keypair, Ciphertext, Error, KemVariant};
 
 fn example() -> Result<(), Error> {
     let variant = KemVariant::MlKem768Baseline;
-    let (public, private) = generate_keypair()?;
-    let (sent, ciphertext) = public.encapsulate(variant)?;
+    let (public, private) = generate_keypair(variant)?;
+    let (sent, ciphertext) = public.encapsulate()?;
     let received = Ciphertext::from_bytes(variant, ciphertext.as_bytes())?;
-    let recovered = private.decapsulate(&received);
+    let recovered = private.decapsulate(&received)?;
     assert!(sent.as_bytes() == recovered.as_bytes());
     Ok(())
 }
 ```
 
+* Each key belongs to one variant. Key generation is domain-separated, so one seed gives a different key pair per variant. generate_keypair takes the variant, encapsulate uses the key's variant, and decapsulate returns Error::VariantMismatch for a ciphertext imported for another variant. Key bytes do not record a variant, so both from_bytes functions take it from the caller.
 * EncapsulationKey::from_bytes checks length and canonical encoding. DecapsulationKey::from_bytes checks the expanded key length, polynomial encodings, embedded public key and its stored hash. These checks do not establish ownership or key provenance.
 * Select the expected variant in the calling protocol. Ciphertext::from_bytes checks its length and retains that variant. Same-length invalid ciphertexts follow implicit rejection.
 * generate_keypair and encapsulate use getrandom. OS randomness errors propagate to the caller. The typed private key, shared secret and random input buffers use zeroize on drop. Caller-owned copies, deterministic test buffers and all internal arithmetic temporaries are outside this guarantee.

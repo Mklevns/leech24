@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 FEATURES = ("default", "avx512")
-VARIANTS = ("FIPS 203 ML-KEM-768 (Baseline)", "LEECH-24-768-A (du=9, dv=4)",
-            "LEECH-24-768-B (du=9, dv=5)")
+# Stable name prefixes; the parenthesised parameters may change between records.
+VARIANTS = ("FIPS 203 ML-KEM-768", "LEECH-24-768-A", "LEECH-24-768-B")
 FIELDS = ("scalar_i64", "scalar_u32", "dispatch", "keygen.median", "keygen.p95", "keygen.p99")
 KEM_FIELDS = ("encaps.median", "decaps.median", "decaps.p99")
 
@@ -34,11 +34,12 @@ def parse(directory, feature):
     one(r"\b300 iters\)", kem)
     values = [one(re.escape(label) + r"\s*:\s*([\d.]+) us/block", simd)
               for label in ("(CT1 i64 scalar)", "(u32 scalar)", "(AVX2/AVX-512)")]
-    keygen = one(r"^Shared KeyGen .*", kem)
+    # Older records print "Shared KeyGen"; per-variant key generation prints "KeyGen".
+    keygen = one(r"^(?:Shared )?KeyGen .*", kem)
     values.extend(one(label + r" =\s*([\d.]+) us", keygen) for label in ("median", "P95", "P99"))
     metrics = dict(zip(FIELDS, map(float, values)))
     for name, variant in zip(("baseline", "a", "b"), VARIANTS):
-        row = one("^" + re.escape(variant) + r"\s*\|.*", kem)
+        row = one("^" + re.escape(variant) + r"\b[^|]*\|.*", kem)
         fields = row.split("|")
         if len(fields) != 6:
             raise ValueError("unexpected KEM columns")

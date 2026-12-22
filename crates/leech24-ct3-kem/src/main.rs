@@ -40,7 +40,7 @@ fn ct3_decaps_fo_implicit_rejection(runner: &mut CtRunner, _rng: &mut BenchRng) 
     let mut z = [0u8; 32];
     rng.fill(&mut d);
     rng.fill(&mut z);
-    let (ek, dk) = keygen(&d, &z);
+    let (ek, dk) = keygen(KemVariant::Leech24_768A, &d, &z);
 
     let mut cts = Vec::with_capacity(BATCH_SIZE);
     let mut classes = Vec::with_capacity(BATCH_SIZE);

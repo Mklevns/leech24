@@ -49,3 +49,13 @@ class MetricsTests(unittest.TestCase):
             path.write_text(path.read_text().split("LEECH-24-768-B")[0])
             with self.assertRaises(ValueError):
                 parse(directory, "default")
+
+    def test_parse_keygen_label_without_shared(self):
+        # Key generation is per variant, so bench_pareto prints "KeyGen"; older records say "Shared KeyGen".
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for stem in ("bench_simd", "bench_pareto"):
+                name = stem + "-default.txt"
+                text = "Backend: Avx2\n" + (P1 / name).read_text()
+                (directory / name).write_text(text.replace("Shared KeyGen", "KeyGen"))
+            self.assertEqual(parse(directory, "default")[1], self.old["us"]["default"])

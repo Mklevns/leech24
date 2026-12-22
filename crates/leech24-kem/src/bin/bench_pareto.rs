@@ -31,12 +31,12 @@ fn main() {
     fill_seed(0xCAFE_BABE_0002, &mut z);
     fill_seed(0xCAFE_BABE_0003, &mut m);
 
-    // Benchmark KeyGen once (shared across all 3 variants)
+    // Key generation differs per variant only in the G label, so time it once on the
+    // baseline. Each variant below uses its own key pair from the same seed.
     let mut kg_times = Vec::with_capacity(ITERS);
-    let (ek, dk) = keygen(&d, &z);
     for _ in 0..ITERS {
         let t = Instant::now();
-        let res = keygen(black_box(&d), black_box(&z));
+        let res = keygen(KemVariant::MlKem768Baseline, black_box(&d), black_box(&z));
         black_box(res.0[0]);
         kg_times.push(t.elapsed().as_secs_f64() * 1e6);
     }
@@ -44,7 +44,7 @@ fn main() {
 
     println!("=== Pillar 4 End-to-End ML-KEM-768 / LEECH-24 Pareto Benchmark ({ITERS} iters) ===");
     println!(
-        "Shared KeyGen (pk = {} B): median = {:7.2} us | P95 = {:7.2} us | P99 = {:7.2} us\n",
+        "KeyGen (pk = {} B): median = {:7.2} us | P95 = {:7.2} us | P99 = {:7.2} us\n",
         EK_BYTES,
         percentile(&kg_times, 0.50),
         percentile(&kg_times, 0.95),
@@ -64,6 +64,7 @@ fn main() {
     ] {
         let mut enc_times = Vec::with_capacity(ITERS);
         let mut dec_times = Vec::with_capacity(ITERS);
+        let (ek, dk) = keygen(variant, &d, &z);
         let (ss_ref, ct_ref) = encaps(variant, &ek, &m).unwrap();
         assert_eq!(decaps(variant, &dk, &ct_ref).unwrap(), ss_ref);
 

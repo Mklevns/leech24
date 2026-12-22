@@ -3,10 +3,10 @@
   "ring": {"n": 256, "q": 3329, "k": 3, "eta1": 2, "eta2": 2},
   "bytes": {"ek": 1184, "dk": 2400, "d": 32, "z": 32, "m": 32, "ss": 32},
   "packing": "lsb-first",
-  "leech": {"blocks": 10, "coordinates": 24, "bits": 26, "last_bits": 22, "scale_denominator": 8},
+  "leech": {"coordinates": 24, "scale_denominator": 8, "max_bits": 36},
   "variants": {
     "baseline": {"rust": "MlKem768Baseline", "du": 10, "dv": 4, "v_count": 256, "ct_bytes": 1088, "domain_label": ""},
-    "a": {"rust": "Leech24_768A", "du": 9, "dv": 4, "v_count": 240, "ct_bytes": 984, "domain_label": "LEECH24-768-A"},
-    "b": {"rust": "Leech24_768B", "du": 9, "dv": 5, "v_count": 240, "ct_bytes": 1014, "domain_label": "LEECH24-768-B"}
+    "a": {"rust": "Leech24_768A", "du": 9, "dv": 5, "v_count": 192, "ct_bytes": 984, "domain_label": "LEECH24-768-A", "blocks": 8, "bits": 32, "last_bits": 32},
+    "b": {"rust": "Leech24_768B", "du": 9, "dv": 5, "v_count": 240, "ct_bytes": 1014, "domain_label": "LEECH24-768-B", "blocks": 10, "bits": 26, "last_bits": 22}
   }
 }

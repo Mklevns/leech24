@@ -1,0 +1,7 @@
+
+running 1 bench
+bench ct3_decode_l24_torus seeded with 0x251d789b96a8673b
+bench ct3_decode_l24_torus ... : n == +0.001M, max t = +1.49064, max tau = +0.04893, (5/tau)^2 = 10440
+
+dudect benches complete
+

@@ -1,0 +1,15 @@
+test_divisions (test_ct2.ScannerTests.test_divisions) ... ok
+test_jump_list_is_complete (test_ct2.ScannerTests.test_jump_list_is_complete) ... ok
+test_missing_duplicate_empty_and_truncated (test_ct2.ScannerTests.test_missing_duplicate_empty_and_truncated) ... ok
+test_rust_symbols (test_ct2.ScannerTests.test_rust_symbols) ... ok
+test_scope (test_ct2.ScannerTests.test_scope) ... ok
+test_boundary (test_metrics.MetricsTests.test_boundary) ... ok
+test_mismatched_backend (test_metrics.MetricsTests.test_mismatched_backend) ... ok
+test_missing_and_nonfinite (test_metrics.MetricsTests.test_missing_and_nonfinite) ... ok
+test_parse_and_truncation (test_metrics.MetricsTests.test_parse_and_truncation) ... ok
+test_slowdown (test_metrics.MetricsTests.test_slowdown) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK

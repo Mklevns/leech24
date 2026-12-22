@@ -4,11 +4,11 @@
 
 **[v0.3.0](https://github.com/Mklevns/leech24/releases/tag/v0.3.0)** · [Review guide](review/README.md) · [Paper](research/paper.md) · [Specification](research/specification.md) · [Parameters](research/parameters.json)
 
-The release freezes the P2 implementation for independent review. The paper reports the observed ciphertext savings and receiver costs. The two experimental formats have no production recommendation.
+The release freezes the P3 implementation for independent review. The paper reports the observed ciphertext savings and receiver costs. The two experimental formats have no production recommendation.
 
 This repository contains a scalar Leech lattice decoder, SIMD backends, an ML-KEM-768 baseline and two experimental KEM variants. All five crates share the root Cargo workspace, release profile and lockfile.
 
-[Architecture](docs/architecture.md) · [Reproduction guide](docs/reproduction.md) · [P2 results](verification/README.md) · [P1 comparison](verification/changes.md)
+[Architecture](docs/architecture.md) · [Reproduction guide](docs/reproduction.md) · [P3 results](verification/README.md) · [P2 comparison](verification/changes.md)
 
 | Crate | Role |
 | --- | --- |

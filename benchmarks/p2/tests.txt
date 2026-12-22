@@ -1,0 +1,565 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+OpenSSL 4.0.4 1 Dec 2026 (Library: OpenSSL 4.0.4 1 Dec 2026)
+test_divisions (test_ct2.ScannerTests.test_divisions) ... ok
+test_jump_list_is_complete (test_ct2.ScannerTests.test_jump_list_is_complete) ... ok
+test_missing_duplicate_empty_and_truncated (test_ct2.ScannerTests.test_missing_duplicate_empty_and_truncated) ... ok
+test_rust_symbols (test_ct2.ScannerTests.test_rust_symbols) ... ok
+test_scope (test_ct2.ScannerTests.test_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+   Compiling subtle v2.6.1
+   Compiling leech24-core v0.1.0 (./crates/leech24-core)
+    Finished `release` profile [optimized] target(s) in 0.21s
+Symbol: decode_26bit
+  jump at 161: jmp	.LBB1_1
+  jump at 169: je	.LBB1_6
+  jump at 244: je	.LBB1_4
+  jump at 246: jne	.LBB1_7
+  jump at 249: jmp	.LBB1_5
+  jump at 255: jmp	.LBB1_5
+  jumps=6 cmovs=0
+Symbol: encode_26bit
+  jump at 511: jne	.LBB2_1
+  jumps=1 cmovs=0
+Symbol: decode_l24_torus_16q
+  jump at 1305: jne	.LBB5_2
+  jump at 1312: jne	.LBB5_1
+  jump at 2450: ja	.LBB5_49
+  jump at 2457: jae	.LBB5_50
+  jump at 2464: jae	.LBB5_51
+  jump at 2470: jae	.LBB5_52
+  jump at 2766: jne	.LBB5_10
+  jump at 2770: jne	.LBB5_9
+  jump at 2775: jne	.LBB5_8
+  jump at 2778: jne	.LBB5_7
+  jump at 2782: jne	.LBB5_6
+  jump at 2952: ja	.LBB5_48
+  jump at 3122: ja	.LBB5_47
+  jump at 3299: jne	.LBB5_27
+  jump at 3328: jne	.LBB5_29
+  jump at 3344: jne	.LBB5_31
+  jump at 3463: jne	.LBB5_33
+  jump at 3492: jne	.LBB5_35
+  jump at 3508: jne	.LBB5_37
+  jump at 3513: jne	.LBB5_26
+  jump at 3516: jne	.LBB5_25
+  jump at 3537: jne	.LBB5_23
+  jump at 3615: jne	.LBB5_42
+  jump at 3927: jne	.LBB5_21
+  jump at 3931: jne	.LBB5_20
+  jump at 3935: jne	.LBB5_5
+  jumps=26 cmovs=0
+PASS: no div/idiv mnemonics in the three bodies. Review jumps manually.
+   Compiling libc v0.2.192
+    Checking subtle v2.6.1
+    Checking cfg-if v1.0.5
+   Compiling version_check v0.9.5
+    Checking rand_core v0.10.1
+   Compiling getrandom v0.4.4
+    Checking typenum v1.20.1
+    Checking keccak v0.1.6
+    Checking zeroize v1.9.2
+   Compiling cfg_aliases v0.2.2
+   Compiling zerocopy v0.8.66
+   Compiling cpufeatures v0.3.2
+    Checking unicode-width v0.1.14
+    Checking bitflags v2.13.2
+    Checking vec_map v0.8.2
+    Checking strsim v0.8.0
+    Checking ansi_term v0.12.1
+   Compiling nix v0.32.0
+    Checking leech24-core v0.1.0 (./crates/leech24-core)
+    Checking bitflags v1.3.2
+    Checking leech24-simd v0.1.0 (./crates/leech24-simd)
+   Compiling generic-array v0.14.7
+    Checking textwrap v0.11.0
+    Checking chacha20 v0.10.2
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+    Checking digest v0.10.7
+    Checking sha3 v0.10.9
+    Checking atty v0.2.14
+    Checking clap v2.34.0
+    Checking leech24-kem v0.1.0 (./crates/leech24-kem)
+    Checking rand v0.10.5
+    Checking ctrlc v3.5.4
+    Checking ppv-lite86 v0.2.21
+    Checking rand_chacha v0.10.0
+    Checking dudect-bencher v0.7.0
+    Checking leech24-ct3-kem v0.1.0 (./crates/leech24-ct3-kem)
+    Checking leech24-ct3 v0.1.0 (./crates/leech24-ct3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.67s
+   Compiling subtle v2.6.1
+   Compiling cfg-if v1.0.5
+   Compiling rand_core v0.10.1
+   Compiling typenum v1.20.1
+   Compiling keccak v0.1.6
+   Compiling zeroize v1.9.2
+   Compiling bitflags v2.13.2
+   Compiling unicode-width v0.1.14
+   Compiling strsim v0.8.0
+   Compiling ansi_term v0.12.1
+   Compiling libc v0.2.192
+   Compiling zerocopy v0.8.66
+   Compiling cpufeatures v0.3.2
+   Compiling bitflags v1.3.2
+   Compiling vec_map v0.8.2
+   Compiling chacha20 v0.10.2
+   Compiling leech24-core v0.1.0 (./crates/leech24-core)
+   Compiling leech24-simd v0.1.0 (./crates/leech24-simd)
+   Compiling textwrap v0.11.0
+   Compiling generic-array v0.14.7
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha3 v0.10.9
+   Compiling getrandom v0.4.4
+   Compiling nix v0.32.0
+   Compiling atty v0.2.14
+   Compiling clap v2.34.0
+   Compiling leech24-kem v0.1.0 (./crates/leech24-kem)
+   Compiling rand v0.10.5
+   Compiling ctrlc v3.5.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.10.0
+   Compiling dudect-bencher v0.7.0
+   Compiling leech24-ct3 v0.1.0 (./crates/leech24-ct3)
+   Compiling leech24-ct3-kem v0.1.0 (./crates/leech24-ct3-kem)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.84s
+     Running unittests src/lib.rs (target/debug/build/leech24-core/e0ec7deb92335df1/out/leech24_core-e0ec7deb92335df1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pillar3_ct1_tests.rs (target/debug/build/leech24-core/845979c1af0c78c2/out/pillar3_ct1_tests-845979c1af0c78c2)
+
+running 8 tests
+test test_basis_and_inverse_exact_identity ... ok
+test test_hexacode_and_mog_golay_weight_enumerators ... ok
+test test_adversarial_i64_overflow_safety_across_moduli ... ok
+test test_256bit_10blocks_truncated_v240_roundtrip ... ok
+test test_deep_hole_and_toroidal_equivariance ... ok
+test test_voronoi_facet_tie_breaking_and_toroidal_equivariance ... ok
+test test_encode_decode_26bit_with_noise ... ok
+test test_membership_residual_and_idempotence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running unittests src/main.rs (target/debug/build/leech24-ct3/c12a295ae5db3b66/out/leech24_ct3-c12a295ae5db3b66)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/leech24-ct3-kem/0e05c7830e7803e5/out/leech24_ct3_kem-0e05c7830e7803e5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/leech24-kem/d903f39ffde6ac9a/out/leech24_kem-d903f39ffde6ac9a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bench_pareto.rs (target/debug/build/leech24-kem/914ea23c65994e7e/out/bench_pareto-914ea23c65994e7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acvp.rs (target/debug/build/leech24-kem/c286463e992eb1e1/out/acvp-c286463e992eb1e1)
+
+running 1 test
+test nist_acvp_ml_kem_768 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/checked.rs (target/debug/build/leech24-kem/8968a9201ac44016/out/checked-8968a9201ac44016)
+
+running 2 tests
+test invalid_keys ... ok
+test typed_roundtrips ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/crypto_strength_audit.rs (target/debug/build/leech24-kem/7fdf6254ca20be08/out/crypto_strength_audit-7fdf6254ca20be08)
+
+running 3 tests
+test audit_3_ciphertext_entropy_uniformity_and_avalanche ... ok
+test audit_1_high_volume_empirical_dfr_stress ... ok
+test audit_2_fo_implicit_rejection_per_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.53s
+
+     Running tests/openssl.rs (target/debug/build/leech24-kem/55ea7985512dccdf/out/openssl-55ea7985512dccdf)
+
+running 1 test
+test openssl_both_directions ... ignored, requires openssl with ML-KEM support, run by scripts/verify.sh
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pillar4_kem_tests.rs (target/debug/build/leech24-kem/e2a2028fe6eab09b/out/pillar4_kem_tests-e2a2028fe6eab09b)
+
+running 3 tests
+test test_exact_wire_sizes ... ok
+test test_fo_implicit_rejection_on_tampered_ciphertext ... ok
+test test_roundtrip_all_variants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running unittests src/lib.rs (target/debug/build/leech24-simd/ae02bd91fad6c6b6/out/leech24_simd-ae02bd91fad6c6b6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bench_simd.rs (target/debug/build/leech24-simd/3bf3b0122362bf63/out/bench_simd-3bf3b0122362bf63)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/differential_fuzz.rs (target/debug/build/leech24-simd/b0f14ead497bff40/out/differential_fuzz-b0f14ead497bff40)
+
+running 5 tests
+test backend_coverage ... ok
+test fuzz_u32_max_modulus_cliff_and_extremes ... ok
+test fuzz_decode_26bit_simd_matches_reference ... ok
+test fuzz_voronoi_facets_and_deep_holes_bit_exact ... ok
+test fuzz_random_vectors_bit_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.99s
+
+   Doc-tests leech24_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests leech24_kem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests leech24_simd
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling subtle v2.6.1
+   Compiling libc v0.2.192
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.4
+   Compiling typenum v1.20.1
+   Compiling keccak v0.1.6
+   Compiling zeroize v1.9.2
+   Compiling cpufeatures v0.3.2
+   Compiling cfg_aliases v0.2.2
+   Compiling zerocopy v0.8.66
+   Compiling unicode-width v0.1.14
+   Compiling bitflags v2.13.2
+   Compiling bitflags v1.3.2
+   Compiling vec_map v0.8.2
+   Compiling strsim v0.8.0
+   Compiling nix v0.32.0
+   Compiling ansi_term v0.12.1
+   Compiling leech24-core v0.1.0 (./crates/leech24-core)
+   Compiling generic-array v0.14.7
+   Compiling textwrap v0.11.0
+   Compiling leech24-simd v0.1.0 (./crates/leech24-simd)
+   Compiling chacha20 v0.10.2
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha3 v0.10.9
+   Compiling leech24-kem v0.1.0 (./crates/leech24-kem)
+   Compiling atty v0.2.14
+   Compiling clap v2.34.0
+   Compiling ctrlc v3.5.4
+   Compiling rand v0.10.5
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.10.0
+   Compiling dudect-bencher v0.7.0
+   Compiling leech24-ct3 v0.1.0 (./crates/leech24-ct3)
+   Compiling leech24-ct3-kem v0.1.0 (./crates/leech24-ct3-kem)
+    Finished `release` profile [optimized] target(s) in 8.01s
+     Running unittests src/lib.rs (target/release/build/leech24-core/70bbff62a9de0047/out/leech24_core-70bbff62a9de0047)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pillar3_ct1_tests.rs (target/release/build/leech24-core/7c03cf9550e1aefb/out/pillar3_ct1_tests-7c03cf9550e1aefb)
+
+running 8 tests
+test test_basis_and_inverse_exact_identity ... ok
+test test_hexacode_and_mog_golay_weight_enumerators ... ok
+test test_adversarial_i64_overflow_safety_across_moduli ... ok
+test test_256bit_10blocks_truncated_v240_roundtrip ... ok
+test test_deep_hole_and_toroidal_equivariance ... ok
+test test_voronoi_facet_tie_breaking_and_toroidal_equivariance ... ok
+test test_encode_decode_26bit_with_noise ... ok
+test test_membership_residual_and_idempotence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/main.rs (target/release/build/leech24-ct3/24760aa9b6edbb3a/out/leech24_ct3-24760aa9b6edbb3a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/build/leech24-ct3-kem/a28cec7374598333/out/leech24_ct3_kem-a28cec7374598333)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/build/leech24-kem/c139fd8d60ebc8c9/out/leech24_kem-c139fd8d60ebc8c9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bench_pareto.rs (target/release/build/leech24-kem/2c47232312409092/out/bench_pareto-2c47232312409092)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acvp.rs (target/release/build/leech24-kem/f02aa12e1a5030b7/out/acvp-f02aa12e1a5030b7)
+
+running 1 test
+test nist_acvp_ml_kem_768 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checked.rs (target/release/build/leech24-kem/e15d555cff51413d/out/checked-e15d555cff51413d)
+
+running 2 tests
+test invalid_keys ... ok
+test typed_roundtrips ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crypto_strength_audit.rs (target/release/build/leech24-kem/fe22ee35bbabd467/out/crypto_strength_audit-fe22ee35bbabd467)
+
+running 3 tests
+test audit_3_ciphertext_entropy_uniformity_and_avalanche ... ok
+test audit_1_high_volume_empirical_dfr_stress ... ok
+test audit_2_fo_implicit_rejection_per_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/openssl.rs (target/release/build/leech24-kem/7cf94195a9dac4c7/out/openssl-7cf94195a9dac4c7)
+
+running 1 test
+test openssl_both_directions ... ignored, requires openssl with ML-KEM support, run by scripts/verify.sh
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pillar4_kem_tests.rs (target/release/build/leech24-kem/73229c5b6a5db1fb/out/pillar4_kem_tests-73229c5b6a5db1fb)
+
+running 3 tests
+test test_exact_wire_sizes ... ok
+test test_fo_implicit_rejection_on_tampered_ciphertext ... ok
+test test_roundtrip_all_variants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/release/build/leech24-simd/2996fcfe80bdba69/out/leech24_simd-2996fcfe80bdba69)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bench_simd.rs (target/release/build/leech24-simd/e95ff4a9da64a231/out/bench_simd-e95ff4a9da64a231)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/differential_fuzz.rs (target/release/build/leech24-simd/3bdafc303981290a/out/differential_fuzz-3bdafc303981290a)
+
+running 5 tests
+test backend_coverage ... ok
+test fuzz_u32_max_modulus_cliff_and_extremes ... ok
+test fuzz_decode_26bit_simd_matches_reference ... ok
+test fuzz_voronoi_facets_and_deep_holes_bit_exact ... ok
+test fuzz_random_vectors_bit_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+
+   Doc-tests leech24_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests leech24_kem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests leech24_simd
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling leech24-core v0.1.0 (./crates/leech24-core)
+   Compiling leech24-simd v0.1.0 (./crates/leech24-simd)
+   Compiling leech24-kem v0.1.0 (./crates/leech24-kem)
+   Compiling leech24-ct3 v0.1.0 (./crates/leech24-ct3)
+   Compiling leech24-ct3-kem v0.1.0 (./crates/leech24-ct3-kem)
+    Finished `release` profile [optimized] target(s) in 6.94s
+     Running unittests src/lib.rs (target/release/build/leech24-core/70bbff62a9de0047/out/leech24_core-70bbff62a9de0047)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pillar3_ct1_tests.rs (target/release/build/leech24-core/7c03cf9550e1aefb/out/pillar3_ct1_tests-7c03cf9550e1aefb)
+
+running 8 tests
+test test_basis_and_inverse_exact_identity ... ok
+test test_hexacode_and_mog_golay_weight_enumerators ... ok
+test test_adversarial_i64_overflow_safety_across_moduli ... ok
+test test_256bit_10blocks_truncated_v240_roundtrip ... ok
+test test_deep_hole_and_toroidal_equivariance ... ok
+test test_voronoi_facet_tie_breaking_and_toroidal_equivariance ... ok
+test test_encode_decode_26bit_with_noise ... ok
+test test_membership_residual_and_idempotence ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running unittests src/main.rs (target/release/build/leech24-ct3/24760aa9b6edbb3a/out/leech24_ct3-24760aa9b6edbb3a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/build/leech24-ct3-kem/b510bf37877c3a07/out/leech24_ct3_kem-b510bf37877c3a07)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/build/leech24-kem/a6a187fc3dfd0fc4/out/leech24_kem-a6a187fc3dfd0fc4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bench_pareto.rs (target/release/build/leech24-kem/93fb0cc53a4e4ff4/out/bench_pareto-93fb0cc53a4e4ff4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/acvp.rs (target/release/build/leech24-kem/bdf9d90feffdca33/out/acvp-bdf9d90feffdca33)
+
+running 1 test
+test nist_acvp_ml_kem_768 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checked.rs (target/release/build/leech24-kem/3ab25204355c3fcb/out/checked-3ab25204355c3fcb)
+
+running 2 tests
+test invalid_keys ... ok
+test typed_roundtrips ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crypto_strength_audit.rs (target/release/build/leech24-kem/14fcc3505b18e153/out/crypto_strength_audit-14fcc3505b18e153)
+
+running 3 tests
+test audit_3_ciphertext_entropy_uniformity_and_avalanche ... ok
+test audit_1_high_volume_empirical_dfr_stress ... ok
+test audit_2_fo_implicit_rejection_per_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/openssl.rs (target/release/build/leech24-kem/132cfcdc79452ef2/out/openssl-132cfcdc79452ef2)
+
+running 1 test
+test openssl_both_directions ... ignored, requires openssl with ML-KEM support, run by scripts/verify.sh
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pillar4_kem_tests.rs (target/release/build/leech24-kem/344bbd1f4168b98e/out/pillar4_kem_tests-344bbd1f4168b98e)
+
+running 3 tests
+test test_exact_wire_sizes ... ok
+test test_fo_implicit_rejection_on_tampered_ciphertext ... ok
+test test_roundtrip_all_variants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/release/build/leech24-simd/3c66caa2528fb5c7/out/leech24_simd-3c66caa2528fb5c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/bench_simd.rs (target/release/build/leech24-simd/32fcb667eb8f7afb/out/bench_simd-32fcb667eb8f7afb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/differential_fuzz.rs (target/release/build/leech24-simd/84b11a18e673fa60/out/differential_fuzz-84b11a18e673fa60)
+
+running 5 tests
+test backend_coverage ... ok
+test fuzz_u32_max_modulus_cliff_and_extremes ... ok
+test fuzz_decode_26bit_simd_matches_reference ... ok
+test fuzz_voronoi_facets_and_deep_holes_bit_exact ... ok
+test fuzz_random_vectors_bit_exact ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+
+   Doc-tests leech24_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests leech24_kem
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests leech24_simd
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling libc v0.2.192
+   Compiling getrandom v0.4.4
+   Compiling leech24-core v0.1.0 (./crates/leech24-core)
+   Compiling leech24-simd v0.1.0 (./crates/leech24-simd)
+   Compiling leech24-kem v0.1.0 (./crates/leech24-kem)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running tests/openssl.rs (target/debug/build/leech24-kem/c4541d2fd1a616ab/out/openssl-c4541d2fd1a616ab)
+
+running 1 test
+test openssl_both_directions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,12 @@
+
+running 5 tests
+Runtime backend: Avx2. Portable u32 always tested directly.
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s
+
+
+running 5 tests
+Runtime backend: Avx512. Portable u32 always tested directly.
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+

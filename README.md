@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25435873.svg)](https://doi.org/10.5281/zenodo.25435873)
 
-**[v0.2.0](https://github.com/Mklevns/leech24/releases/tag/v0.2.0)** · [Review guide](review/README.md) · [Paper](research/paper.md) · [Specification](research/specification.md) · [Parameters](research/parameters.json)
+**[v0.3.0](https://github.com/Mklevns/leech24/releases/tag/v0.3.0)** · [Review guide](review/README.md) · [Paper](research/paper.md) · [Specification](research/specification.md) · [Parameters](research/parameters.json)
 
 The release freezes the P2 implementation for independent review. The paper reports the observed ciphertext savings and receiver costs. The two experimental formats have no production recommendation.
 
@@ -87,7 +87,7 @@ The first command runs ordinary Rust tests. The second runs the Linux checks inc
 
 ## Citation
 
-Michael Evans ([ORCID](https://orcid.org/0009-0000-6115-4423)). 2026. *Leech24: SIMD Leech lattice decoding and experimental key encapsulation in Rust* (version 0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25435873](https://doi.org/10.5281/zenodo.25435873)
+Michael Evans ([ORCID](https://orcid.org/0009-0000-6115-4423)). 2026. *Leech24: SIMD Leech lattice decoding and experimental key encapsulation in Rust* (version 0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25435873](https://doi.org/10.5281/zenodo.25435873)
 
 Use [CITATION.cff](CITATION.cff) for citation managers. The [Zenodo metadata](.zenodo.json) describes the same software record.
 

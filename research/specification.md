@@ -1,4 +1,4 @@
-# Leech24 reference specification · v0.2.0
+# Leech24 reference specification · v0.3.0
 
 This document defines the byte-level behavior that an independent implementation should reproduce. The two Leech formats are experimental. Only the baseline targets [FIPS 203](https://doi.org/10.6028/NIST.FIPS.203). The [parameter file](parameters.json), [frozen examples](../crates/leech24-kem/tests/vectors/research.txt) and this document belong to the same release. Report discrepancies against the tag.
 

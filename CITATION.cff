@@ -6,11 +6,11 @@ authors:
   - family-names: Evans
     given-names: Michael
     orcid: "https://orcid.org/0009-0000-6115-4423"
-version: "0.2.0"
+version: "0.3.0"
 doi: "10.5281/zenodo.25435873"
-date-released: "2026-12-19"
+date-released: "2026-12-22"
 repository-code: "https://github.com/Mklevns/leech24"
-url: "https://github.com/Mklevns/leech24/releases/tag/v0.2.0"
+url: "https://github.com/Mklevns/leech24/releases/tag/v0.3.0"
 license:
   - MIT
   - Apache-2.0

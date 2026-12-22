@@ -5,8 +5,8 @@
   "packing": "lsb-first",
   "leech": {"blocks": 10, "coordinates": 24, "bits": 26, "last_bits": 22, "scale_denominator": 8},
   "variants": {
-    "baseline": {"rust": "MlKem768Baseline", "du": 10, "dv": 4, "v_count": 256, "ct_bytes": 1088},
-    "a": {"rust": "Leech24_768A", "du": 9, "dv": 4, "v_count": 240, "ct_bytes": 984},
-    "b": {"rust": "Leech24_768B", "du": 9, "dv": 5, "v_count": 240, "ct_bytes": 1014}
+    "baseline": {"rust": "MlKem768Baseline", "du": 10, "dv": 4, "v_count": 256, "ct_bytes": 1088, "domain_label": ""},
+    "a": {"rust": "Leech24_768A", "du": 9, "dv": 4, "v_count": 240, "ct_bytes": 984, "domain_label": "LEECH24-768-A"},
+    "b": {"rust": "Leech24_768B", "du": 9, "dv": 5, "v_count": 240, "ct_bytes": 1014, "domain_label": "LEECH24-768-B"}
   }
 }

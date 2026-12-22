@@ -27,3 +27,12 @@ class ResearchTests(unittest.TestCase):
                 expected[f"{name}.{field}"] = sizes[field]
             expected[f"{name}.ct"] = variant["ct_bytes"]
         self.assertEqual({k: len(bytes.fromhex(v)) for k, v in fields.items()}, expected)
+
+    def test_domain_labels(self):
+        params = json.loads((ROOT / "research/parameters.json").read_text())
+        labels = {name: v["domain_label"] for name, v in params["variants"].items()}
+        self.assertEqual(labels["baseline"], "")
+        self.assertEqual(len(set(labels.values())), len(labels))
+        kem = (ROOT / "crates/leech24-kem/src/kem.rs").read_text()
+        for name, variant in params["variants"].items():
+            self.assertIn(f'KemVariant::{variant["rust"]} => b"{variant["domain_label"]}"', kem)

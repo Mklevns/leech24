@@ -24,9 +24,10 @@ impl Rng {
     }
 }
 
-fn expected_implicit_rejection(z: &[u8; 32], ct: &[u8]) -> [u8; 32] {
+fn expected_implicit_rejection(variant: KemVariant, z: &[u8; 32], ct: &[u8]) -> [u8; 32] {
     let mut hasher = Shake256::default();
     hasher.update(z);
+    hasher.update(variant.domain_label());
     hasher.update(ct);
     let mut out = [0u8; 32];
     hasher.finalize_xof().read(&mut out);
@@ -97,7 +98,7 @@ fn audit_2_fo_implicit_rejection_per_byte() {
                 "Unexpected result: tampered byte {byte_idx} recovered shared secret for {:?}",
                 variant
             );
-            let expected = expected_implicit_rejection(&z, &tampered);
+            let expected = expected_implicit_rejection(variant, &z, &tampered);
             assert_eq!(
                 ss_dec, expected,
                 "FO implicit rejection mismatch at byte {byte_idx} for {:?}",

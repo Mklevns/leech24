@@ -5,6 +5,11 @@
 //! - `MlKem768Baseline` : `(d_u = 10, d_v = 4)`, full `v_{0..255}` -> **1,088 B** ciphertext.
 //! - `Leech24_768A`    : `(d_u = 9,  d_v = 4)`, truncated `v_{0..239}` (`10 x Lambda_24`) -> **984 B** (-9.6%).
 //! - `Leech24_768B`    : `(d_u = 9,  d_v = 5)`, truncated `v_{0..239}` (`10 x Lambda_24`) -> **1,014 B** (-6.8%).
+//!
+//! Domain separation: the Leech variants append an ASCII label to the inputs of `G`
+//! (`G(m || H(ek) || label)`) and insert it into `J` (`J(z || label || c)`). The
+//! baseline label is empty, so its hashes are exactly those of FIPS 203. The same
+//! message therefore yields unrelated coins and shared secrets under each variant.
 
 use leech24_core::MLKEM_Q;
 use crate::q8_codec::{decode_256bit_10blocks_q8_simd, encode_256bit_10blocks_q8};
@@ -67,6 +72,16 @@ impl KemVariant {
     pub const fn pk_bytes(self) -> usize {
         EK_BYTES
     }
+
+    /// Domain-separation label for the `G` and `J` inputs. Empty for the FIPS 203
+    /// baseline; distinct, fixed ASCII strings for the experimental variants.
+    pub const fn domain_label(self) -> &'static [u8] {
+        match self {
+            KemVariant::MlKem768Baseline => b"",
+            KemVariant::Leech24_768A => b"LEECH24-768-A",
+            KemVariant::Leech24_768B => b"LEECH24-768-B",
+        }
+    }
 }
 
 pub(crate) fn hash_h(input: &[u8]) -> [u8; 32] {
@@ -75,10 +90,11 @@ pub(crate) fn hash_h(input: &[u8]) -> [u8; 32] {
     h.finalize().into()
 }
 
-fn hash_g(a: &[u8], b: &[u8]) -> ([u8; 32], [u8; 32]) {
+fn hash_g(a: &[u8], b: &[u8], label: &[u8]) -> ([u8; 32], [u8; 32]) {
     let mut h = Sha3_512::new();
     Digest::update(&mut h, a);
     Digest::update(&mut h, b);
+    Digest::update(&mut h, label);
     let out: [u8; 64] = h.finalize().into();
     let mut k_bar = [0u8; 32];
     let mut r = [0u8; 32];
@@ -87,9 +103,10 @@ fn hash_g(a: &[u8], b: &[u8]) -> ([u8; 32], [u8; 32]) {
     (k_bar, r)
 }
 
-fn hash_j(z: &[u8; 32], ct: &[u8]) -> [u8; 32] {
+fn hash_j(z: &[u8; 32], label: &[u8], ct: &[u8]) -> [u8; 32] {
     let mut hasher = Shake256::default();
     hasher.update(z);
+    hasher.update(label);
     hasher.update(ct);
     let mut out = [0u8; 32];
     hasher.finalize_xof().read(&mut out);
@@ -120,7 +137,7 @@ fn decode_polyvec_12(bytes: &[u8]) -> [[i16; 256]; K] {
 
 /// Generates an ML-KEM-768 / LEECH-24-768 keypair `(ek, dk)` from 64 bytes of randomness `(d, z)`.
 pub fn keygen(d: &[u8; 32], z: &[u8; 32]) -> ([u8; EK_BYTES], [u8; DK_BYTES]) {
-    let (rho, sigma) = hash_g(d, &[K as u8]);
+    let (rho, sigma) = hash_g(d, &[K as u8], &[]);
 
     let mut a_hat = [[[0i16; 256]; K]; K];
     for i in 0..K {
@@ -305,7 +322,7 @@ fn kpke_decrypt(variant: KemVariant, dk: &[u8; DK_BYTES], ct: &[u8]) -> [u8; 32]
 /// Experimental FO Encapsulation: returns `(shared_secret, ciphertext)`.
 pub fn encaps(variant: KemVariant, ek: &[u8; EK_BYTES], m: &[u8; 32]) -> ([u8; 32], Vec<u8>) {
     let h_ek = hash_h(ek);
-    let (k_shared, r_coins) = hash_g(m, &h_ek);
+    let (k_shared, r_coins) = hash_g(m, &h_ek, variant.domain_label());
     let ct = kpke_encrypt(variant, ek, m, &r_coins);
     (k_shared, ct)
 }
@@ -321,8 +338,8 @@ pub fn decaps(variant: KemVariant, dk: &[u8; DK_BYTES], ct: &[u8]) -> [u8; 32] {
     z.copy_from_slice(&dk[384 * K + EK_BYTES + 32..DK_BYTES]);
 
     let m_prime = kpke_decrypt(variant, dk, ct);
-    let (k_prime, r_prime) = hash_g(&m_prime, &h_ek);
-    let k_bar = hash_j(&z, ct);
+    let (k_prime, r_prime) = hash_g(&m_prime, &h_ek, variant.domain_label());
+    let k_bar = hash_j(&z, variant.domain_label(), ct);
     let ct_prime = kpke_encrypt(variant, &ek, &m_prime, &r_prime);
 
     // Constant-time equality check & selection (implicit rejection on mismatch)

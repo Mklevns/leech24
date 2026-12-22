@@ -34,7 +34,8 @@ def parse(directory, feature):
     one(r"\b300 iters\)", kem)
     values = [one(re.escape(label) + r"\s*:\s*([\d.]+) us/block", simd)
               for label in ("(CT1 i64 scalar)", "(u32 scalar)", "(AVX2/AVX-512)")]
-    keygen = one(r"^Shared KeyGen .*", kem)
+    # Older records print "Shared KeyGen"; per-variant key generation prints "KeyGen".
+    keygen = one(r"^(?:Shared )?KeyGen .*", kem)
     values.extend(one(label + r" =\s*([\d.]+) us", keygen) for label in ("median", "P95", "P99"))
     metrics = dict(zip(FIELDS, map(float, values)))
     for name, variant in zip(("baseline", "a", "b"), VARIANTS):

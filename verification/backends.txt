@@ -1,12 +1,14 @@
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running tests/differential_fuzz.rs (target/release/build/leech24-simd/3ab1d95df67fcf70/out/differential_fuzz-3ab1d95df67fcf70)
 
-running 5 tests
+running 6 tests
 Runtime backend: Avx2. Portable u32 always tested directly.
-.....
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s
+test backend_coverage ... ok
+test fuzz_u32_max_modulus_cliff_and_extremes ... ok
+test fuzz_decode_26bit_simd_matches_reference ... ok
+test fuzz_voronoi_facets_and_deep_holes_bit_exact ... ok
+test fuzz_trellis_ties_bit_exact ... ok
+test fuzz_random_vectors_bit_exact ... ok
 
-
-running 5 tests
-Runtime backend: Avx512. Portable u32 always tested directly.
-.....
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
 

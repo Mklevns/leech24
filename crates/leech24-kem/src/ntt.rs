@@ -2,7 +2,7 @@
 
 pub const Q: i32 = 3329;
 const INV_128: i32 = 3303;
-/// Barrett multiplier for `q = 3329`: `floor(2^26 / 3329) = 20159`.
+/// Barrett multiplier for `q = 3329`: `round(2^26 / 3329) = 20159` (`2^26 / 3329 = 20158.86`).
 const BARRETT_V: i64 = 20159;
 
 pub const ZETAS: [i16; 128] = [

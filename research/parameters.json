@@ -1,5 +1,5 @@
 {
-  "release": "v0.2.0",
+  "release": "v0.3.0",
   "ring": {"n": 256, "q": 3329, "k": 3, "eta1": 2, "eta2": 2},
   "bytes": {"ek": 1184, "dk": 2400, "d": 32, "z": 32, "m": 32, "ss": 32},
   "packing": "lsb-first",

@@ -1,7 +1,7 @@
 
 running 1 bench
-bench ct3_decode_l24_torus seeded with 0x251d789b96a8673b
-bench ct3_decode_l24_torus ... : n == +0.001M, max t = +1.49064, max tau = +0.04893, (5/tau)^2 = 10440
+bench ct3_decode_l24_torus seeded with 0x39456a388ed3b674
+bench ct3_decode_l24_torus ... : n == +0.001M, max t = +1.66003, max tau = +0.04617, (5/tau)^2 = 11730
 
 dudect benches complete
 

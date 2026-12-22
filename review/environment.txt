@@ -10,6 +10,6 @@ OpenSSL 4.0.4 1 Dec 2026 (Library: OpenSSL 4.0.4 1 Dec 2026)
 Python 3.15.2
 git version 2.56.1
 gzip 1.14
-Build command  CARGO_NET_OFFLINE=true bash scripts/verify.sh --tests-only
+Build command  CARGO_NET_OFFLINE=true CPU=0 BASELINE=verification/metrics.json bash scripts/verify.sh
 Paper renderer  ReportLab 4.4.9
-60574956b47bc56731fb0c924b2d98d56d6092a98bdf63b988530cc6ace1be98  Cargo.lock
+4541b9e3bcfe380586b8844e36df48718661bd74d2a113b05b4e70d9d30c6141  Cargo.lock

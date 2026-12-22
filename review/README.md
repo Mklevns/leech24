@@ -32,6 +32,7 @@ The packaging script exports committed files only. It omits build outputs and th
 * Use [Cargo.lock](../Cargo.lock) for dependency versions and registry checksums. The release verification environment is recorded in [environment.txt](environment.txt). The toolchain record describes the local run. CI exercises other hosts.
 * Run `cargo run --locked --quiet -p leech24-kem --example review_vectors | diff - crates/leech24-kem/tests/vectors/research.txt` on Linux. The included secret values are public test data. Never use them for live exchanges.
 * Run `bash scripts/verify.sh --tests-only` on Linux x86-64 for the full verification matrix. The release preparation run passed 70 Rust executions and 11 Python tests. The 80 NIST samples form one Rust test per configuration.
+* Run `python3 -B scripts/dfr_estimator.py` (NumPy required) for the modelled decryption failure rates. Its minimal-vector union bound gives about 2^-168.7 for the baseline, 2^-184.1 for Leech A and 2^-183.8 for Leech B, per 256-bit message. The v0.2.0 layout of Leech A gave 2^-133.1. The script also prints a looser packing-radius bound. Both treat noise coefficients as independent, but coefficients of one block share the receiver's secret. They are model estimates, not proven bounds, and no test checks them.
 * Follow the [benchmark guide](../docs/reproduction.md) for an independent run. Compare against [P2 measurements](../verification/metrics.json) only on compatible hardware. These measurements predate this release. Keep new records in a separate directory.
 
 ## Change control

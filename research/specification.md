@@ -14,7 +14,9 @@ Use the ring R = (Z/3329Z)[X]/(X^256 + 1), rank k = 3 and both centered binomial
 | a | 9 | 4 | 240 | 864 | 120 | 984 |
 | b | 9 | 5 | 240 | 864 | 150 | 1,014 |
 
-The caller supplies the format. No identifier is serialized. For a canonical residue x and packed integer t, use
+The caller supplies the format. No identifier is serialized. Each format has a domain label L, an ASCII byte string that enters the hash inputs below but never the wire format. The baseline label is empty, so its hashes are those of FIPS 203. Format a uses `LEECH24-768-A` and format b uses `LEECH24-768-B`, 13 bytes each.
+
+For a canonical residue x and packed integer t, use
 
 ```text
 Compress(x,d)   = floor((2^d * x + 1664) / 3329) mod 2^d
@@ -25,7 +27,7 @@ Decompress(t,d) = floor((3329 * t + 2^(d-1)) / 2^d)
 
 Use FIPS 203 Algorithms 13 and 16 with k = 3. In particular, derive the matrix and noise seeds from G(d || 0x03). The 1,184-byte public key ek contains three 384-byte encodings of the transformed public vector followed by the 32-byte matrix seed. The 2,400-byte expanded key dk contains the 1,152-byte encoded transformed secret, ek, H(ek) and z.
 
-For encapsulation compute (K, coins) = G(m || H(ek)). Follow Algorithm 14 through sampling and polynomial operations. With A the expanded matrix, t the public vector and r, e1, e2 the sampled encryption polynomials in coefficient notation, compute
+For encapsulation compute (K, coins) = G(m || H(ek) || L). Follow Algorithm 14 through sampling and polynomial operations. With A the expanded matrix, t the public vector and r, e1, e2 the sampled encryption polynomials in coefficient notation, compute
 
 ```text
 u = transpose(A) * r + e1
@@ -52,7 +54,7 @@ Validate byte counts before unpacking. Reject 12-bit key coefficients outside [0
 
 Unpack and decompress u and the transmitted part of v. Compute the full product of the secret vector with u as in FIPS 203 Algorithm 15. Subtract the corresponding coefficients from v modulo q. For the baseline apply Compress(x,1) and pack. For the experimental variants decode the first 240 residues as in section 3.
 
-Given recovered m', compute (K', coins') = G(m' || H(ek)). Re-encrypt m' with coins' under the same variant. Return K' on byte equality and J(z || ciphertext) otherwise. A wrong-length input is an import error. A same-length mismatch returns a 32-byte result without an explicit validity indicator.
+Given recovered m', compute (K', coins') = G(m' || H(ek) || L). Re-encrypt m' with coins' under the same variant. Return K' on byte equality and J(z || L || ciphertext) otherwise. Key generation uses no label, so one key pair is valid for every format. The label separates the derived secrets, not the keys. A wrong-length input is an import error. A same-length mismatch returns a 32-byte result without an explicit validity indicator.
 
 ## 5. Conformance boundary
 

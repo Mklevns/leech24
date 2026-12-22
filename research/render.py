@@ -19,9 +19,10 @@ def label(x, y, text, size=9, color=teal):
     pdf.drawString(x, y, text)
 
 
-for page, part in enumerate((root / "paper.md").read_text().split("\n---\n"), 1):
+parts = (root / "paper.md").read_text().split("\n---\n")
+for page, part in enumerate(parts, 1):
     label(46, 756, "LEECH24    /    RESEARCH NOTE                                     v0.3.0")
-    label(46, 27, f"Mklevns/leech24     /     December 2026                                                 {page}    /    2")
+    label(46, 27, f"Mklevns/leech24     /     December 2026                                                 {page}    /    {len(parts)}")
     pdf.setStrokeColor(HexColor("#98C7C5"))
     pdf.line(46, 746, 566, 746)
     y = 736

@@ -3,7 +3,7 @@
 //! All three variants share the exact same `k = 3`, `n = 256`, `q = 3329`, `eta1 = eta2 = 2`
 //! Module-LWE instance and 1,184-byte public key:
 //! - `MlKem768Baseline` : `(d_u = 10, d_v = 4)`, full `v_{0..255}` -> **1,088 B** ciphertext.
-//! - `Leech24_768A`    : `(d_u = 9,  d_v = 4)`, truncated `v_{0..239}` (`10 x Lambda_24`) -> **984 B** (-9.6%).
+//! - `Leech24_768A`    : `(d_u = 9,  d_v = 5)`, truncated `v_{0..191}` (`8 x Lambda_24`) -> **984 B** (-9.6%).
 //! - `Leech24_768B`    : `(d_u = 9,  d_v = 5)`, truncated `v_{0..239}` (`10 x Lambda_24`) -> **1,014 B** (-6.8%).
 //!
 //! Domain separation: the Leech variants append an ASCII label to the inputs of `G`
@@ -13,7 +13,10 @@
 //! per variant, and one message gives unrelated coins and shared secrets per variant.
 
 use leech24_core::MLKEM_Q;
-use crate::q8_codec::{decode_256bit_10blocks_q8_simd, encode_256bit_10blocks_q8};
+use crate::q8_codec::{
+    decode_256bit_10blocks_q8_simd, decode_256bit_8blocks_q8_simd, encode_256bit_10blocks_q8,
+    encode_256bit_8blocks_q8,
+};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::{Digest, Sha3_256, Sha3_512, Shake256};
 use subtle::{ConditionallySelectable, ConstantTimeEq};
@@ -30,7 +33,8 @@ pub const DK_BYTES: usize = 384 * K + EK_BYTES + 32 + 32; // 2,400 B
 pub enum KemVariant {
     /// Standard FIPS 203 ML-KEM-768: `(d_u = 10, d_v = 4)`, 1,088 B ciphertext.
     MlKem768Baseline,
-    /// LEECH-24-768-A: `(d_u = 9, d_v = 4)`, truncated `v_{0..239}` (`10 x Lambda_24`), 984 B ciphertext (-9.6%).
+    /// LEECH-24-768-A: `(d_u = 9, d_v = 5)`, truncated `v_{0..191}` (`8 x Lambda_24`, 32 bits per
+    /// block), 984 B ciphertext (-9.6%).
     Leech24_768A,
     /// LEECH-24-768-B: `(d_u = 9, d_v = 5)`, truncated `v_{0..239}` (`10 x Lambda_24`), 1,014 B ciphertext (-6.8%).
     Leech24_768B,
@@ -40,7 +44,7 @@ impl KemVariant {
     pub const fn name(self) -> &'static str {
         match self {
             KemVariant::MlKem768Baseline => "FIPS 203 ML-KEM-768 (Baseline)",
-            KemVariant::Leech24_768A => "LEECH-24-768-A (du=9, dv=4)",
+            KemVariant::Leech24_768A => "LEECH-24-768-A (du=9, dv=5)",
             KemVariant::Leech24_768B => "LEECH-24-768-B (du=9, dv=5)",
         }
     }
@@ -54,15 +58,16 @@ impl KemVariant {
 
     pub const fn dv(self) -> usize {
         match self {
-            KemVariant::MlKem768Baseline | KemVariant::Leech24_768A => 4,
-            KemVariant::Leech24_768B => 5,
+            KemVariant::MlKem768Baseline => 4,
+            KemVariant::Leech24_768A | KemVariant::Leech24_768B => 5,
         }
     }
 
     pub const fn v_coeffs(self) -> usize {
         match self {
             KemVariant::MlKem768Baseline => 256,
-            KemVariant::Leech24_768A | KemVariant::Leech24_768B => 240,
+            KemVariant::Leech24_768A => 192,
+            KemVariant::Leech24_768B => 240,
         }
     }
 
@@ -240,7 +245,13 @@ fn kpke_encrypt(variant: KemVariant, ek: &[u8; EK_BYTES], m: &[u8; 32], r_coins:
             }
             poly_add_assign(&mut v, &m_poly);
         }
-        KemVariant::Leech24_768A | KemVariant::Leech24_768B => {
+        KemVariant::Leech24_768A => {
+            let encoded = encode_256bit_8blocks_q8(m, MLKEM_Q);
+            let mut m_poly = [0i16; 256];
+            m_poly[0..192].copy_from_slice(&encoded);
+            poly_add_assign(&mut v, &m_poly);
+        }
+        KemVariant::Leech24_768B => {
             let encoded = encode_256bit_10blocks_q8(m, MLKEM_Q);
             let mut m_poly = [0i16; 256];
             m_poly[0..240].copy_from_slice(&encoded);
@@ -315,7 +326,12 @@ fn kpke_decrypt(variant: KemVariant, dk: &[u8; DK_BYTES], ct: &[u8]) -> [u8; 32]
             }
             m
         }
-        KemVariant::Leech24_768A | KemVariant::Leech24_768B => {
+        KemVariant::Leech24_768A => {
+            let mut w192 = [0i16; 192];
+            w192.copy_from_slice(&w[0..192]);
+            decode_256bit_8blocks_q8_simd(&w192, MLKEM_Q)
+        }
+        KemVariant::Leech24_768B => {
             let mut w240 = [0i16; 240];
             w240.copy_from_slice(&w[0..240]);
             decode_256bit_10blocks_q8_simd(&w240, MLKEM_Q)

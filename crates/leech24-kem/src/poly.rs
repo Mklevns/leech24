@@ -1,6 +1,6 @@
 //! FIPS 203 ML-KEM sampling (`SampleNTT`, `SamplePolyCBD_2`), division-free `Compress_d`/
 //! `Decompress_d`, and general `ByteEncode_d` / `ByteDecode_d` for 256-coeff and truncated
-//! 240-coeff (`v_{0..239}`) polynomials.
+//! 192- and 240-coeff (`v_{0..191}`, `v_{0..239}`) polynomials.
 
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use sha3::{Shake128, Shake256};

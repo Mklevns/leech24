@@ -20,12 +20,12 @@ This repository contains a scalar Leech lattice decoder, SIMD backends, an ML-KE
 
 ## Wire format
 
-All three use 1,184-byte public keys. The experimental variants encode 240 coefficients of v across ten Leech blocks. Their wire formats differ from ML-KEM-768.
+All three use 1,184-byte public keys. Leech A encodes 192 coefficients of v in eight Leech blocks of 32 bits each. Leech B encodes 240 coefficients in ten blocks of 26 bits. Their wire formats differ from ML-KEM-768.
 
 | Variant | du | dv | Ciphertext bytes | Savings vs baseline |
 | --- | ---: | ---: | ---: | ---: |
 | ML-KEM-768 baseline | 10 | 4 | 1,088 | 0 |
-| Leech A | 9 | 4 | 984 | 104 bytes (9.56%) |
+| Leech A | 9 | 5 | 984 | 104 bytes (9.56%) |
 | Leech B | 9 | 5 | 1,014 | 74 bytes (6.80%) |
 
 ## Evidence and limitations

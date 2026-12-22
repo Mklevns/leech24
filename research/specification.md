@@ -11,7 +11,7 @@ Use the ring R = (Z/3329Z)[X]/(X^256 + 1), rank k = 3 and both centered binomial
 | ID | u bits | v bits | v terms | u bytes | v bytes | Total bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | baseline | 10 | 4 | 256 | 960 | 128 | 1,088 |
-| a | 9 | 4 | 240 | 864 | 120 | 984 |
+| a | 9 | 5 | 192 | 864 | 120 | 984 |
 | b | 9 | 5 | 240 | 864 | 150 | 1,014 |
 
 The caller supplies the format. No identifier is serialized. Each format has a domain label L, an ASCII byte string that enters the hash inputs below but never the wire format. The baseline label is empty, so its hashes are those of FIPS 203. Format a uses `LEECH24-768-A` and format b uses `LEECH24-768-B`, 13 bytes each.
@@ -34,19 +34,26 @@ u = transpose(A) * r + e1
 v = transpose(t) * r + e2 + Embed(m)
 ```
 
-The baseline embeds each bit with Decompress(bit,1). For A and B embed the 240 outputs of section 3 followed by 16 zeros. Compress and pack each of the three u polynomials in order, then the indicated prefix of v. Return K and the concatenated ciphertext. The last 16 coefficients are omitted only after the polynomial operations. The polynomial dimension remains 256.
+The baseline embeds each bit with Decompress(bit,1). For A and B embed the 192 or 240 outputs of section 3 followed by zeros up to 256. Compress and pack each of the three u polynomials in order, then the indicated prefix of v. Return K and the concatenated ciphertext. The remaining 64 or 16 coefficients are omitted only after the polynomial operations. The polynomial dimension remains 256.
 
 ## 3. Experimental message codec
 
-Split m into ten consecutive 26-bit little-endian integers. Append four zero bits to the final 22 bits. Each integer produces 24 coordinates. Use the exact ordered HEXACODE and MOG_COL_TABLE constants in [hexacode.rs](../crates/leech24-core/src/hexacode.rs) as normative tables. A coordinate has index 4j + r for column j and row r.
+Each format splits m into words of 13 + t bits, where t is its number of free h bits:
 
-For each word x, set s = x bit 0, gidx = bits 1 through 12 and hidx = bits 13 through 25. Within gidx, take p from bit 0, the HEXACODE row index from bits 1 through 6 and five top-row bits from bits 7 through 11. The sixth top bit is p XOR the other five. For each column j, use the four binary entries of MOG_COL_TABLE[8p + 2w[j] + top[j]] as g[4j..4j+4], where w is the selected HEXACODE row.
+| ID | Words | Word bits | t | Last word | Coefficients |
+| --- | ---: | ---: | ---: | --- | ---: |
+| a | 8 | 32 | 19 | full | 192 |
+| b | 10 | 26 | 13 | 22 bits and four zero bits | 240 |
 
-Set h[0..13] to the low-to-high bits of hidx, h[13..23] to zero and h[23] to s XOR the first 13 bits of h. For each coordinate emit floor((3329 * (s + 2g[i] + 4h[i]) + 4) / 8). For example, word zero emits only zeros. Word one emits 416 for the first 23 coordinates and 2,081 for the last.
+Split m into consecutive little-endian words of that size. Each word produces 24 coordinates. Use the exact ordered HEXACODE and MOG_COL_TABLE constants in [hexacode.rs](../crates/leech24-core/src/hexacode.rs) as normative tables. A coordinate has index 4j + r for column j and row r.
+
+For each word x, set s = x bit 0, gidx = bits 1 through 12 and hidx = the t bits from bit 13. Within gidx, take p from bit 0, the HEXACODE row index from bits 1 through 6 and five top-row bits from bits 7 through 11. The sixth top bit is p XOR the other five. For each column j, use the four binary entries of MOG_COL_TABLE[8p + 2w[j] + top[j]] as g[4j..4j+4], where w is the selected HEXACODE row.
+
+Set h[0..t] to the low-to-high bits of hidx, h[t..23] to zero and h[23] to s XOR the first t bits of h. Any t up to 23 gives a point of the lattice; t = 23 would use all 36 bits a block can carry. For each coordinate emit floor((3329 * (s + 2g[i] + 4h[i]) + 4) / 8). For example, word zero emits only zeros. Word one emits 416 for the first 23 coordinates and 2,081 for the last.
 
 On decoding, multiply each recovered residue by 8 and pass the resulting vector to the reference decoder. Its output c is a representative in [0,16)^24. The admissible points are those accepted by is_in_l24 in the normative table file. Minimize the sum of squared residuals with each residual y[i] − 3329c[i] centered modulo 16q in (−8q,8q]. For ties choose the lexicographically greatest residual vector. The i64 implementation defines the comparison target for the portable u32 and x86 implementations.
 
-Read s from bit 0 of c[0], g from bit 1 of every c[i] and hidx from bit 2 of c[0..13]. Recover p by XOR of the first column. For each of the first three columns with bits b0 through b3, compute b1 XOR (2b2) XOR (3b3). These three two-bit symbols give the HEXACODE row index from most to least significant. Use g[4j] for the five stored top bits. Reassemble x, concatenate words low bit first and retain the first 256 bits. This codec differs from the core crate’s standalone basis codec.
+Read s from bit 0 of c[0], g from bit 1 of every c[i] and hidx from bit 2 of c[0..t]. Recover p by XOR of the first column. For each of the first three columns with bits b0 through b3, compute b1 XOR (2b2) XOR (3b3). These three two-bit symbols give the HEXACODE row index from most to least significant. Use g[4j] for the five stored top bits. Reassemble x, concatenate words low bit first and retain the first 256 bits. The decoder searches the whole lattice whatever t is, so t changes capacity but not the decoding error rate per block. This codec differs from the core crate’s standalone basis codec.
 
 ## 4. Import, decryption and rejection
 

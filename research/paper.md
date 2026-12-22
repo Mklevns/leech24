@@ -21,6 +21,8 @@ The first component contains 768 coefficients. Reducing its width from ten to ni
 
 The denominator matters. Ciphertexts alone shrink by 9.56% and 6.80%. If a transfer also includes one public key, the respective reductions are 4.58% and 3.26%. These totals exclude framing, authentication and transport overhead.
 
+---
+
 ### 3. What the decoder does
 
 Each word of the experimental codec maps to 24 coefficients, one point of a scaled Leech lattice. A binary column construction fixes 13 bits of the word. A second set of parity-constrained bits carries the rest. One block can carry 36 bits. Variant A splits the 256 message bits into eight 32-bit words, with no padding. Variant B uses nine 26-bit words and one 22-bit tail, completed by four padding bits. The receiver reconstructs eight or ten lattice points, reads out the message bits and discards any padding. The companion specification fixes coordinate order, rounding and tie handling [2].
@@ -31,7 +33,6 @@ A model in the repository estimates the resulting failure rates. It treats the n
 
 The scalar decoder supplies a reference result including coordinates, residuals and distance. A portable implementation and two x86 implementations use narrower arithmetic. The tests compare the complete result on sampled inputs, including ties. Agreement with a shared reference can miss a shared mistake.
 
----
 
 ### 4. Measurement protocol
 
@@ -46,6 +47,8 @@ The decoder benchmark cycles through 200 deterministic inputs for 1,000 iteratio
 | Leech B | 52.01 | 236.01 | 291.25 |
 
 The P99 values are 23% to 38% above their medians, against at most 8% in P2, including for the unchanged baseline. They most likely reflect other activity on the host during this run.
+
+---
 
 ### 5. Interpreting the measurements
 

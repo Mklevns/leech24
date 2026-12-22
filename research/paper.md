@@ -3,7 +3,7 @@
 
 ### Abstract
 
-A smaller ciphertext saves bandwidth on every exchange. The receiver also pays for recovering the message. We measure that trade-off in a Rust implementation with one ML-KEM-768 baseline and two experimental formats. On a Ryzen 7 7800X3D, the experimental formats saved 104 and 74 bytes per ciphertext. With AVX-512 dispatch, median decapsulation took 184.40 and 184.83 microseconds, compared with 77.47 for the baseline. This report describes one implementation and one machine. The measurements do not establish cryptographic security.
+A smaller ciphertext saves bandwidth on every exchange. The receiver also pays for recovering the message. We measure that trade-off in a Rust implementation with one ML-KEM-768 baseline and two experimental formats. On a Ryzen 7 7800X3D, the experimental formats saved 104 and 74 bytes per ciphertext. With AVX-512 dispatch, median decapsulation took 184.40 and 184.83 microseconds, compared with 77.47 for the baseline. Those timings were recorded before variant A moved to an eight-block layout and have not been remeasured. This report describes one implementation and one machine. The measurements do not establish cryptographic security.
 
 ### 1. Design question
 
@@ -11,7 +11,7 @@ How much of a wire-size reduction comes from compressing the polynomial vector, 
 
 ### 2. Accounting for each byte
 
-The first component contains 768 coefficients. Reducing its width from ten to nine bits saves 96 bytes. Variant A transmits 240 four-bit coefficients in the second component, saving another eight bytes. Variant B transmits those 240 coefficients at five bits each. This costs 22 bytes above the baseline second component and leaves a net saving of 74 bytes.
+The first component contains 768 coefficients. Reducing its width from ten to nine bits saves 96 bytes. Variant A transmits 192 five-bit coefficients in the second component, saving another eight bytes. Variant B transmits 240 coefficients at five bits each. This costs 22 bytes above the baseline second component and leaves a net saving of 74 bytes. In release v0.2.0, variant A sent 240 four-bit coefficients instead. Both layouts take 120 bytes.
 
 | Format | First (B) | Second (B) | Total (B) | With key (B) |
 | --- | ---: | ---: | ---: | ---: |
@@ -23,7 +23,11 @@ The denominator matters. Ciphertexts alone shrink by 9.56% and 6.80%. If a trans
 
 ### 3. What the decoder does
 
-The experimental codec partitions 256 message bits into nine 26-bit words and one 22-bit tail. Four padding bits complete the last word. Each word maps to 24 coefficients using a binary column construction and a second set of parity-constrained bits. The receiver reconstructs ten lattice points, reads out the message bits and discards the padding. The companion specification fixes coordinate order, rounding and tie handling [2].
+Each word of the experimental codec maps to 24 coefficients, one point of a scaled Leech lattice. A binary column construction fixes 13 bits of the word. A second set of parity-constrained bits carries the rest. One block can carry 36 bits. Variant A splits the 256 message bits into eight 32-bit words, with no padding. Variant B uses nine 26-bit words and one 22-bit tail, completed by four padding bits. The receiver reconstructs eight or ten lattice points, reads out the message bits and discards any padding. The companion specification fixes coordinate order, rounding and tie handling [2].
+
+The decoder always searches for the nearest point of the whole lattice. How many bits a word carries therefore changes how many blocks the message needs, not how often one block decodes wrongly. Variant A uses this to send fewer coefficients and spends the saved bytes on a fifth bit for each one. Less rounding noise reaches the decoder.
+
+A model in the repository estimates the resulting failure rates. It treats the noise coefficients as independent and applies a union bound over the lattice's shortest vectors. It gives about 2^-184 for A, 2^-184 for B and 2^-169 for the baseline, against 2^-133 for the v0.2.0 layout of A. Coefficients within a block share the receiver's secret, so they are not independent. These are model estimates, not bounds.
 
 The scalar decoder supplies a reference result including coordinates, residuals and distance. A portable implementation and two x86 implementations use narrower arithmetic. The tests compare the complete result on sampled inputs, including ties. Agreement with a shared reference can miss a shared mistake.
 
@@ -31,31 +35,31 @@ The scalar decoder supplies a reference result including coordinates, residuals 
 
 ### 4. Measurement protocol
 
-The frozen P2 records [3] come from Linux x86-64, rustc 1.100.1, thin LTO and one code generation unit. The programs ran on logical CPU 0 of an AMD Ryzen 7 7800X3D. The default build selected AVX2. The optional build selected AVX-512F and BW. The release changes documentation, fixtures and version metadata while retaining the measured decoder and KEM implementation.
+The frozen P2 records [3] come from Linux x86-64, rustc 1.100.1, thin LTO and one code generation unit. The programs ran on logical CPU 0 of an AMD Ryzen 7 7800X3D. The default build selected AVX2. The optional build selected AVX-512F and BW. The release changes documentation, fixtures and version metadata while retaining the measured decoder and KEM implementation. The records predate the current variant A layout. They measure A with ten blocks and four-bit coefficients. The current A decodes eight blocks and has not been measured on this machine.
 
 The decoder benchmark cycles through 200 deterministic inputs for 1,000 iterations per backend and reports elapsed time divided by iterations. The KEM benchmark uses 300 fixed-input iterations. It measures deterministic operations with raw-key validation, excluding fresh OS randomness. It sorts durations and selects the zero-based index floor(p times 300) for each reported percentile. The table gives microseconds from the AVX-512 build.
 
 | Format | Encap median | Decap median | Decap P99 |
 | --- | ---: | ---: | ---: |
 | Baseline | 52.06 | 77.47 | 83.60 |
-| Leech A | 51.76 | 184.40 | 188.80 |
+| Leech A (v0.2.0 layout) | 51.76 | 184.40 | 188.80 |
 | Leech B | 51.88 | 184.83 | 198.17 |
 
 ### 5. Interpreting the measurements
 
 In the AVX-512 run, the scalar i64 decoder averaged 2,485.34 microseconds per block and the dispatched decoder averaged 10.87. The benchmark reported a 228.70-fold ratio using unrounded durations. This ratio compares two block decoders. At the protocol level A and B took about 2.38 and 2.39 times the baseline median decapsulation time.
 
-Ten isolated AVX-512 block means total about 109 microseconds. The measured median decapsulation increases were 106.93 and 107.36 microseconds. Their similar scale motivates profiling the integrated decoder. Subtracting medians and summing isolated means cannot attribute a precise time to one component. The AVX2 run yielded 11.45 microseconds per block and median decapsulation times of 76.61, 188.83 and 189.19 microseconds in table order.
+Ten isolated AVX-512 block means total about 109 microseconds. The measured median decapsulation increases were 106.93 and 107.36 microseconds. Their similar scale motivates profiling the integrated decoder. Subtracting medians and summing isolated means cannot attribute a precise time to one component. The current A decodes two fewer blocks than B. In one unpinned run on a different machine, its median decapsulation took about 13% less time than B's. That run is not comparable with the P2 records. The AVX2 run yielded 11.45 microseconds per block and median decapsulation times of 76.61, 188.83 and 189.19 microseconds in table order.
 
 ### 6. Evidence and open questions
 
-The baseline has 80 NIST sample cases [4] and a two-way OpenSSL check. The project supplies generated examples for both experimental variants. Independent replication should check the same bytes with a separate implementation and repeat latency measurements on other processors and variable inputs. A single run provides no estimate of run-to-run uncertainty. No claim follows here about rare failure rates, side-channel resistance, equivalence to ML-KEM security or suitability for deployment.
+The baseline has 80 NIST sample cases [4] and a two-way OpenSSL check. The project supplies generated examples for both experimental variants. Independent replication should check the same bytes with a separate implementation and repeat latency measurements on other processors and variable inputs. A single run provides no estimate of run-to-run uncertainty. Beyond the model estimates in section 3, no claim follows here about rare failure rates, side-channel resistance, equivalence to ML-KEM security or suitability for deployment.
 
 ### References
 
 [1] NIST. FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard (2024). https://doi.org/10.6028/NIST.FIPS.203
 
-[2] Leech24 project. Reference specification and parameters, research/specification.md and research/parameters.json, v0.2.0.
+[2] Leech24 project. Reference specification and parameters, research/specification.md and research/parameters.json. The current revision describes the eight-block variant A; release v0.2.0 describes the ten-block layout.
 
 [3] Leech24 project. P2 raw reports and verification/metrics.json. Source revision 965ca5e5a49e9d60cdf51a62110b976d06b73fdb.
 
